@@ -1,0 +1,108 @@
+// 钢魂烈斗 冒烟测试：打开游戏 → 新手教学 → 8 台机体各放一遍 3 个必杀，有任何报错就失败。
+// 用法：node tests/smoke.mjs            （测 index.html 和 all.html）
+//       node tests/smoke.mjs --video out/  （顺便录下全过程，每个页面一段 webm）
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// 用 require 加载，这样本地全局安装的 playwright 和 npm 安装的都能找到
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const BASE = 'http://steel-soul.test/';
+// all.html 只比 index.html 多一个「全解锁」开关，所以完整的必杀测试只在 index.html 上跑，
+// all.html 检查能打开、能进教学、并且确实全解锁。
+const PAGES = [{ file: 'index.html', moves: true, unlockAll: false }, { file: 'all.html', moves: false, unlockAll: true }];
+const SIZE = { width: 640, height: 300 }; // 画面小一点，没显卡的机器上帧率更高
+const args = process.argv.slice(2);
+const videoDir = args.includes('--video') ? args[args.indexOf('--video') + 1] : null;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+// 第三方统计/字体加载失败与游戏无关，不算错误
+const IGNORE = [/goatcounter|gc\.zgo\.at/i, /fonts\.(googleapis|gstatic)/i, /Failed to load resource/i, /ServiceWorker|service worker/i];
+
+const browser = await chromium.launch({
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'],
+});
+
+let failed = 0;
+for (const { file: page, moves, unlockAll } of PAGES) {
+  const ctx = await browser.newContext({
+    viewport: SIZE, isMobile: false, ignoreHTTPSErrors: true,
+    ...(videoDir ? { recordVideo: { dir: videoDir, size: SIZE } } : {}),
+  });
+  // 本地文件直接从仓库读，不需要起服务器
+  await ctx.route(BASE + '**', async route => {
+    const rel = decodeURIComponent(new URL(route.request().url()).pathname).replace(/^\//, '') || 'index.html';
+    const file = path.join(ROOT, rel);
+    if (!file.startsWith(ROOT) || !existsSync(file)) return route.fulfill({ status: 404, body: 'not found' });
+    route.fulfill({ status: 200, contentType: MIME[path.extname(file)] || 'application/octet-stream', body: await readFile(file) });
+  });
+  // three.js 从 npm 安装的同版本本地提供（不依赖 CDN，测试更稳定）
+  await ctx.route('https://cdn.jsdelivr.net/npm/three@0.128.0/**', async route => {
+    const rel = new URL(route.request().url()).pathname.replace('/npm/three@0.128.0/', '');
+    const file = path.join(ROOT, 'node_modules/three', rel);
+    if (!existsSync(file)) return route.fulfill({ status: 404, body: 'not found' });
+    route.fulfill({ status: 200, contentType: 'text/javascript', body: await readFile(file) });
+  });
+  // 其他外部请求（统计、字体）直接挡掉，避免测试被网络拖慢
+  await ctx.route(u => !u.href.startsWith(BASE) && !u.href.startsWith('https://cdn.jsdelivr.net/npm/three@'), r => r.abort());
+  const p = await ctx.newPage();
+  const errors = [];
+  p.on('pageerror', e => errors.push('[pageerror] ' + e.message));
+  p.on('console', m => { if (m.type() === 'error' && !IGNORE.some(r => r.test(m.text()))) errors.push('[console] ' + m.text().slice(0, 300)); });
+  const log = s => console.log(`  [${page}] ${s}`);
+  const step = async (name, fn) => {
+    const before = errors.length;
+    try { await fn(); } catch (e) { errors.push(`[${name}] ${e.message.split('\n')[0]}`); }
+    log((errors.length > before ? '✗ ' : '✓ ') + name);
+  };
+  const waitIdle = (ms = 90000) => p.waitForFunction(() => !busy(), null, { timeout: ms, polling: 200 });
+  const caption = (t) => p.evaluate(t => { let d = document.getElementById('__smoke'); if (!d) { d = document.createElement('div'); d.id = '__smoke';
+    d.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99999;background:rgba(0,0,0,.75);color:#7f7;font:bold 14px monospace;padding:4px 8px;border-radius:4px;pointer-events:none';
+    document.body.appendChild(d); } d.textContent = '🧪 SMOKE TEST · ' + t; }, t).catch(() => {});
+
+  console.log(`▶ ${page}`);
+  await step('打开页面并载入完成', async () => {
+    await p.goto(BASE + page, { waitUntil: 'load', timeout: 90000 });
+    await p.waitForFunction(() => typeof HEROES === 'object' && typeof THREE === 'object' && APP.state === 'cover', null, { timeout: 60000 });
+    // 云端/CI 没有显卡，用最低画质让测试跑得快一些
+    await p.evaluate(() => applyQuality('low'));
+    await caption(page + ' 载入完成'); await p.waitForTimeout(1500);
+  });
+  await step('新手教学战开打', async () => {
+    await caption('新手教学');
+    await p.evaluate(() => startTutorial());
+    await p.waitForFunction(() => MODE === 'level', null, { timeout: 15000 });
+    await p.waitForTimeout(3000);
+    for (const k of ['j', 'j', 'j', 'j']) { await p.keyboard.press(k); await p.waitForTimeout(350); }
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => endTutorial(false));
+  });
+  const heroes = await p.evaluate(() => ALLH.slice()).catch(() => []);
+  if (heroes.length !== 8) errors.push(`[机体数量] 预期 8 台，实际 ${heroes.length}`);
+  await step(`全解锁开关 = ${unlockAll}`, async () => {
+    const v = await p.evaluate(() => UNLOCK_ALL);
+    if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);
+  });
+  for (const h of moves ? heroes : []) {
+    await step(`机体 ${h}：进训练场，放 3 个必杀`, async () => {
+      const name = await p.evaluate(h => { FLOW.mode = 'single'; FLOW.stage = 'space'; FLOW.hero = h; setHero(h); startCampaign(); return HEROES[h].name; }, h);
+      await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
+      for (let i = 0; i < 3; i++) {
+        await caption(`${page} · ${name} · 必杀 ${i + 1}/3`);
+        const started = await p.evaluate(i => { OV.en = 9999; PL.hp = PL.max; trySlot(i); return busy(); }, i);
+        if (!started) throw new Error(`必杀 ${i + 1} 没有放出来`);
+        await p.waitForTimeout(400);
+        await waitIdle();
+      }
+      await p.evaluate(() => toMenu());
+    });
+  }
+  await ctx.close();
+  if (errors.length) { failed++; console.log(`✗ ${page}: ${errors.length} 个错误`); errors.slice(0, 20).forEach(e => console.log('    ' + e)); }
+  else console.log(`✓ ${page}: 全部通过`);
+}
+await browser.close();
+process.exit(failed ? 1 : 0);

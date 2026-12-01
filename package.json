@@ -1,0 +1,13 @@
+{
+  "name": "steel-soul",
+  "private": true,
+  "description": "钢魂烈斗 开发工具（游戏本身不需要构建，直接打开 index.html 即可玩）",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "test:video": "node tests/smoke.mjs --video test-videos"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "three": "0.128.0"
+  }
+}
