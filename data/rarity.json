@@ -1,0 +1,9 @@
+[
+  {"n":"普通","c":"#c8d0dc","f":"grayscale(1) brightness(1.25) contrast(1.1)"},
+  {"n":"闪光","c":"#9ff4ff","f":"saturate(1.8) hue-rotate(0deg) brightness(1.15)"},
+  {
+    "n": "黄金",
+    "c": "#ffd23a",
+    "f": "sepia(1) saturate(4) hue-rotate(-12deg) brightness(1.15) contrast(1.1)"
+  }
+]

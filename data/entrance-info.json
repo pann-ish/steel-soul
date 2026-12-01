@@ -1,0 +1,10 @@
+{
+  "blaze": {"bg":"fire","c1":"#ff5a1f","c2":"#ffd23a","line":"燃烧吧，赤焰之魂！"},
+  "saber": {"bg":"rays","c1":"#4fd8ff","c2":"#e8fbff","line":"光之刃，斩断一切黑暗。"},
+  "goliath": {"bg":"quake","c1":"#ff9a2a","c2":"#ffe0a0","line":"废话少说，用拳头说话！"},
+  "shade": {"bg":"shadow","c1":"#8a3aff","c2":"#ff3a4a","line":"影中一闪，无声无息。"},
+  "volt": {"bg":"thunder","c1":"#3a8aff","c2":"#c8f4ff","line":"雷霆万钧，审判降临！"},
+  "lemonwolf": {"bg":"ice","c1":"#7ad8ff","c2":"#f0fbff","line":"冰原之牙，绝不放过猎物。"},
+  "junxiang": {"bg":"party","c1":"#ff4fd8","c2":"#ffd23a","line":"嗨！今天也一起嗨翻全场！"},
+  "yunhong": {"bg":"quiet","c1":"#2ac8a8","c2":"#ff3a3a","line":"……其实，我还有话要说。"}
+}

@@ -64,5 +64,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+      # GitHub 偶尔要过几秒才能查到刚上传的文件，直接部署会报「找不到 artifact」。
+      # 注意：部署失败时不要用「重新运行」（会产生两份同名 artifact 再次失败），而是在 Actions 页面手动 Run workflow。
+      - name: 等 GitHub 登记上传的文件
+        run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4

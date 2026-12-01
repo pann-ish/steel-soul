@@ -1,0 +1,15 @@
+[
+  ["Drag the joystick (bottom-left) to move","PC: WASD"],
+  ["Tap 👊 Attack repeatedly — the 4th hit is the strongest!","PC: F"],
+  ["EN is full! Tap \"Skill 1\" for a special move","Specials cost EN; attacks refill it · PC: J"],
+  ["Defeat all enemies!","The boss is coming"],
+  [
+    "When a ring appears over the boss, tap ⚡ Dodge!",
+    "Tap when the ring is smallest = PERFECT counter · PC: Q"
+  ],
+  [
+    "Keep attacking to fill the yellow BREAK bar",
+    "A broken boss takes ×2 damage — use your ultimate!"
+  ],
+  ["Defeat the instructor!","You have learned all the basics 🔥"]
+]
