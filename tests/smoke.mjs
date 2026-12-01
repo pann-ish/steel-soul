@@ -1,5 +1,6 @@
 // 钢魂烈斗 冒烟测试：打开游戏 → 新手教学 → 8 台机体各放一遍 3 个必杀，有任何报错就失败。
 // 用法：node tests/smoke.mjs            （测 index.html 和 all.html）
+//       node tests/smoke.mjs --quick         （快速模式，只测能打开、能进教学）
 //       node tests/smoke.mjs --video out/  （顺便录下全过程，每个页面一段 webm）
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
@@ -9,13 +10,16 @@ import { fileURLToPath } from 'node:url';
 
 // 用 require 加载，这样本地全局安装的 playwright 和 npm 安装的都能找到
 const { chromium } = createRequire(import.meta.url)('playwright');
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// 测试的是构建好的 _site/（也就是真正上线的那份）。npm test 会先自动构建。
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '_site');
+if (!existsSync(path.join(ROOT, 'all.html'))) { console.error('找不到 _site/，请先运行 npm run build（npm test 会自动构建）'); process.exit(1); }
 const BASE = 'http://steel-soul.test/';
 // all.html 只比 index.html 多一个「全解锁」开关，所以完整的必杀测试只在 index.html 上跑，
 // all.html 检查能打开、能进教学、并且确实全解锁。
 const PAGES = [{ file: 'index.html', moves: true, unlockAll: false }, { file: 'all.html', moves: false, unlockAll: true }];
 const SIZE = { width: 640, height: 300 }; // 画面小一点，没显卡的机器上帧率更高
 const args = process.argv.slice(2);
+const quick = args.includes('--quick'); // 快速模式：只测能打开、能进教学，不放必杀（约 1 分钟）
 const videoDir = args.includes('--video') ? args[args.indexOf('--video') + 1] : null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
@@ -42,7 +46,7 @@ for (const { file: page, moves, unlockAll } of PAGES) {
   // three.js 从 npm 安装的同版本本地提供（不依赖 CDN，测试更稳定）
   await ctx.route('https://cdn.jsdelivr.net/npm/three@0.128.0/**', async route => {
     const rel = new URL(route.request().url()).pathname.replace('/npm/three@0.128.0/', '');
-    const file = path.join(ROOT, 'node_modules/three', rel);
+    const file = path.join(ROOT, '..', 'node_modules/three', rel);
     if (!existsSync(file)) return route.fulfill({ status: 404, body: 'not found' });
     route.fulfill({ status: 200, contentType: 'text/javascript', body: await readFile(file) });
   });
@@ -86,7 +90,7 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     const v = await p.evaluate(() => UNLOCK_ALL);
     if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);
   });
-  for (const h of moves ? heroes : []) {
+  for (const h of moves && !quick ? heroes : []) {
     await step(`机体 ${h}：进训练场，放 3 个必杀`, async () => {
       const name = await p.evaluate(h => { FLOW.mode = 'single'; FLOW.stage = 'space'; FLOW.hero = h; setHero(h); startCampaign(); return HEROES[h].name; }, h);
       await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
