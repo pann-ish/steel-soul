@@ -1,5 +1,6 @@
 // 钢魂烈斗 offline + auto-update service worker
-const VERSION = 'steel-soul-v2.7.0';
+// 版本号由 tools/build.mjs 在上线时自动填写（package.json 的 version + 提交号），不用手改
+const VERSION = 'steel-soul-dev';
 const CORE = ['./', './index.html', './all.html', './manifest.webmanifest', './manifest-all.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const LIBS = ['three.min.js', 'CopyShader.js', 'LuminosityHighPassShader.js', 'GammaCorrectionShader.js', 'EffectComposer.js',

@@ -29,7 +29,7 @@ jobs:
         run: npm ci
       - name: 安装浏览器
         run: npx playwright install --with-deps chromium
-      - name: 跑冒烟测试（并录像）
+      - name: 构建 + 跑冒烟测试（并录像）
         run: npm run test:video
       - name: 测试失败时上传录像，方便看哪里出错
         if: failure()
@@ -55,12 +55,11 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - name: 只打包玩家需要的文件
-        run: |
-          mkdir _site
-          rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude 'node_modules' \
-            --exclude 'package.json' --exclude 'package-lock.json' --exclude '_site' ./ _site/
-          ls _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 构建（自动生成 all.html、填写版本号）
+        run: node tools/build.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

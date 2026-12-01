@@ -102,3 +102,12 @@
 © 2026 pann-ish · 保留所有权利 All Rights Reserved · 详见 [LICENSE](LICENSE)
 
 </div>
+
+---
+
+## 🛠️ 开发者说明
+
+- 改游戏只改 `index.html`；全解锁版 `all.html` 由 `tools/build.mjs` 自动生成，仓库里没有这个文件。
+- 版本号写在 `package.json` 的 `version`，上线时自动填进 `sw.js`。
+- `npm install && npm test`：本地构建并自动试玩一遍（教学战 + 8 台机体各放 3 个必杀）。
+- 推送到 `main` 后会自动测试，测试通过才部署到 GitHub Pages。
