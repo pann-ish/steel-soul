@@ -19,7 +19,7 @@
 ![Platform](https://img.shields.io/badge/平台-手机_|_电脑浏览器-222?style=flat-square)
 ![Engine](https://img.shields.io/badge/引擎-three.js_3D-222?style=flat-square)
 ![PWA](https://img.shields.io/badge/可安装成App-离线可玩-222?style=flat-square)
-![Version](https://img.shields.io/badge/版本-v2.7-ff5a1f?style=flat-square)
+![Version](https://img.shields.io/badge/版本-v2.8-ff5a1f?style=flat-square)
 
 </div>
 
@@ -46,6 +46,7 @@
 | 🛡️ **新敌人** | 盾卫兵（要绕背）、自爆兵（看到红圈快跑） |
 | 🌐 **中文 / English** | 一键切换语言 |
 | 🤖 **高达式机体 & 专属武装** | V 字天线、推进背包、肩甲裙甲；每台放招追加专属武装（光波斩、火箭飞拳、浮游炮…） |
+| 🚀 **推进 · 战损 · 觉醒** | E 推进冲刺、空中按住空格悬停，8 台机体背包和小腿都会喷火；HP 越低火花黑烟越多；觉醒槽满按 R 觉醒 10 秒 |
 | 📺 **1080p 60fps** | 新画质档位 + 动态分辨率，掉帧自动调整 |
 | 💚 **补给系统** | 打倒敌人掉落血包 / 能量包，补给箱随机空投，血量不会自动回复 |
 | ☠ **困难模式** | Boss 10 万血以上、敌人更强更快，奖励 ×3 |

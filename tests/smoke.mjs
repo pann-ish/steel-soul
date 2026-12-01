@@ -86,6 +86,21 @@ for (const { file: page, moves, unlockAll } of PAGES) {
   });
   const heroes = await p.evaluate(() => ALLH.slice()).catch(() => []);
   if (heroes.length !== 8) errors.push(`[机体数量] 预期 8 台，实际 ${heroes.length}`);
+  await step('推进冲刺 + 空中悬停 + 觉醒', async () => {
+    await caption('推进 / 觉醒');
+    await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
+    await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
+    const z0 = await p.evaluate(() => rig.position.z);
+    await p.keyboard.press('e');
+    await p.waitForFunction(z0 => BST.dash < 0 && Math.abs(rig.position.z - z0) > 3, z0, { timeout: 20000, polling: 100 });
+    await p.evaluate(() => { rig.position.y = 2; PL.vy = 0; KEYS[' '] = true; });
+    await p.waitForFunction(() => BST.hover && THR.grp.visible, null, { timeout: 10000, polling: 100 });
+    await p.evaluate(() => { KEYS[' '] = false; AWK.g = AWK.max; });
+    await p.keyboard.press('r');
+    const ok = await p.evaluate(() => AWK.t >= 0);
+    if (!ok) throw new Error('觉醒没有启动');
+    await p.evaluate(() => toMenu());
+  });
   await step(`全解锁开关 = ${unlockAll}`, async () => {
     const v = await p.evaluate(() => UNLOCK_ALL);
     if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);

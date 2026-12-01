@@ -72,7 +72,7 @@
   <div style="margin-top:14px;font-size:13px">关卡第二关 Boss：<select id="bossSel" style="background:#111;color:#fff;border:1px solid #ff6a3a;border-radius:8px;padding:4px 8px"></select></div>
 </div>
 <div id="lvui" style="display:none">
-  <div id="lvhelp" style="position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.75;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;white-space:nowrap;z-index:4">WASD/方向键 移动 · Shift 奔跑 · 空格 跳 · F 普攻 · J/K/L 招式</div>
+  <div id="lvhelp" style="position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.75;background:rgba(0,0,0,.45);padding:5px 12px;border-radius:999px;white-space:nowrap;z-index:4">WASD/方向键 移动 · Shift 奔跑 · 空格 跳（空中按住就悬停）· E 推进冲刺 · R 觉醒 · F 普攻 · J/K/L 招式</div>
   <div id="joy" style="position:absolute;left:28px;bottom:28px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,120,60,.45);z-index:5;touch-action:none"><div id="knob" style="position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:rgba(255,120,60,.55)"></div></div>
   <div id="abtns">
     <button data-s="0">招1<br>J</button>
@@ -213,6 +213,9 @@
   <b>闪避反击</b>：Boss 战中，Boss 发动重击时会出现缩小的光圈，光圈缩到最小时按「⚡闪避」(Q)，会判定 PERFECT / GREAT / GOOD，接着点攻击就能雷光反击！<br><b>闯关模式</b>：7 章主线 + 2 章番外。每章有剧情、好几波敌军（暗星兵 / 疾袭兵 / 重装兵）和 Boss，按剩余血量拿 1～3 星和币。<br><b>皮肤</b>：选英雄时可用币买 黄金 / 暗夜 / 极光 皮肤，特效颜色会跟着变；集齐收藏全套免费送黄金。<br>
   <b>手机操作</b>：左下摇杆移动（推到底奔跑），右下按钮放招式和跳跃。<br>
   <b>键盘操作</b>：WASD/方向键移动 · Shift 奔跑 · 空格 跳 · F 普攻 · J/K/L 三个招式。<br>
+  <b>推进</b>：E 推进冲刺（地面、空中都能用），跳起后按住空格可以推进悬停；青色推进槽落地后自动回复。手机：推进按钮冲刺，按住「跳」悬停。<br>
+  <b>觉醒</b>：打中敌人或被打都会充金色觉醒槽，满了按 R（手机点觉醒按钮）觉醒 10 秒：伤害和速度提升、推进不耗槽、EN 回复。<br>
+  <b>战损</b>：HP 越低，机体冒出越多火花和黑烟，记得捡血包！<br>
   <b>EN 能量</b>：放招会消耗蓝色 EN，会慢慢回复；合体技需要 150 EN。<br>
   <b>机体</b>：每台机体有普攻 + 3 个最强招式，标 🤝 的是合体技（会召唤队友）。还有 2 台隐藏角色等你解锁！<br>
   <b>奖励</b>：完成成就会解锁新的赤焰涂装。</div></div>
@@ -1021,7 +1024,7 @@ function drawOverlay(c,W,H,dt){
     if(en!=null){ c.fillStyle='rgba(0,0,0,.6)'; c.fillRect(bx,pad+56*u,gw*.7,6*u); c.fillStyle='#4fb4ff'; c.fillRect(flip?bx+gw*.7-gw*.7*en/enMax:bx,pad+56*u,gw*.7*en/enMax,6*u); }
   };
   if(MODE==='level'){
-    bigBars(c,W,H,u,false,PL.hp,PL.max,PL.disp,OV.enDisp,OV.enMax);
+    bigBars(c,W,H,u,false,PL.hp,PL.max,PL.disp,OV.enDisp,OV.enMax); if(typeof v28Bars==='function') v28Bars(c,W,u);
     if(LV.stage===2 && LV.boss){ const b=LV.boss; bigBars(c,W,H,u,true,b.hp,b.max,b.disp,null,null); v10BrkBar(c,W,u,b); }
     else { const alive=LV.enemies.filter(e=>!e.dead).length, left=LV.total-LV.spawned+alive; bigBars(c,W,H,u,true,left*100,LV.total*100,left*100,null,null,'剩余敌机 '+left+' / '+LV.total); }
     // small HP bars over grunts
@@ -1735,7 +1738,7 @@ function levelTick(dt,rdt){
   if(canMove && im>.12){
     const cd=camera.getWorldDirection(new THREE.Vector3()); cd.y=0; cd.normalize(); const fx=cd.x, fz=cd.z, rx=-cd.z, rz=cd.x;
     let mx=fx*iz+rx*ix, mz=fz*iz+rz*ix; const ml=Math.hypot(mx,mz); mx/=ml; mz/=ml;
-    const sp=(PL.run?13:6.5)*im; PL.tvx=mx*sp; PL.tvz=mz*sp;
+    const sp=(PL.run?13:6.5)*im*(typeof v28Spd==='function'?v28Spd():1); PL.tvx=mx*sp; PL.tvz=mz*sp;
     const ty=Math.atan2(mx,mz); let dy=ty-rig.rotation.y; dy=Math.atan2(Math.sin(dy),Math.cos(dy)); rig.rotation.y+=dy*Math.min(1,dt*12);
     WALK.amp=lerp(WALK.amp,(PL.run?1:.55)*im,Math.min(1,dt*8)); const prev=WALK.ph; WALK.ph+=dt*(PL.run?12:8);
     if(rig.position.y<.05 && Math.floor(prev/Math.PI)!==Math.floor(WALK.ph/Math.PI)) stepSound(PL.run?.9:.55);
@@ -1746,7 +1749,7 @@ function levelTick(dt,rdt){
     if(STAGES[STAGE].slip&&Math.hypot(PL.mvx,PL.mvz)>3&&Math.random()<.3) emit(rigW((Math.random()-.5)*.8,.1,0),Yv,1,.05,0xdff6ff); }
   // knockback & jump physics
   rig.position.x+=PL.kvx*dt; rig.position.z+=PL.kvz*dt; PL.kvx*=Math.exp(-dt*6); PL.kvz*=Math.exp(-dt*6);
-  PL.vy-=32*dt; rig.position.y+=PL.vy*dt; if(rig.position.y<0){ if(PL.vy<-6) stepSound(1.2); rig.position.y=0; PL.vy=0; }
+  PL.vy-=32*dt*(typeof v28Grav==='function'?v28Grav():1); rig.position.y+=PL.vy*dt; if(rig.position.y<0){ if(PL.vy<-6) stepSound(1.2); rig.position.y=0; PL.vy=0; }
   // ---- enemies ----
   const enemyFrozen=busy();
   LV.enemies.forEach(e=>{
@@ -4809,6 +4812,122 @@ const _v27HitFX=hitFX; hitFX=function(e,big,dmg){ _v27HitFX(e,big,dmg); try{ if(
     }catch(e){} };
 })();
 let __lastF=0;
+// ================= v2.8: 推进喷射 + 空中冲刺 · 战损 · 觉醒 =================
+// 推进槽 BOOST：E 推进冲刺（地面/空中都能用），空中按住空格 = 推进悬停；落地后自动回复。
+// 战损：HP 低于 60% / 35% / 15% 时机体冒火花、冒烟、着火。
+// 觉醒 AWAKEN：打中敌人、被打都会充觉醒槽，满了按 R 觉醒 10 秒：伤害 ×1.35、移速 ×1.3、推进不耗、EN 回复。
+const BST={g:100,max:100,dash:-1,dx:0,dz:1,idle:0,cd:0,inten:0,launch:0};
+const AWK={g:0,max:100,t:-1,dur:10,ready:false};
+const DMG={lvl:0};
+function v28On(){ return MODE==='level'&&!PL.dead; }
+function v28HeroCol(){ const H=HEROES[CUR]; return parseInt(((H&&H.col)||'#ff6a3a').slice(1),16); }
+// ---- thruster flames attached to the player rig (backpack x2 + calves x2), shared by all 8 mechs ----
+const THRUST=__DATA__("hero-thrusters");   // 每台机体的身高 h、背包喷口离背的距离 back、左右间距 w
+const THR=(function(){ const grp=G(rig); grp.visible=false;
+  const mk=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+  const outerM=mk(0x1a8cff,.9), midM=mk(0x7ae4ff,.55), coreM=mk(0xffffff,.9), glowM=mk(0x4ac0ff,.8);
+  const cone=(r,seg)=>{ const g=new THREE.ConeGeometry(r,1,seg,1,true); g.translate(0,-.5,0); return g; };
+  const gO=cone(.26,16), gM=cone(.16,12), gC=cone(.08,10), gG=new THREE.SphereGeometry(.2,12,8);
+  const noz=[0,1,2,3].map(i=>{ const n=G(grp); n.rotation.x=-.6; [[gO,outerM],[gM,midM],[gC,coreM]].forEach(([g,m])=>n.add(new THREE.Mesh(g,m)));
+    n.add(new THREE.Mesh(gG,glowM)); n.userData.s=i<2?1.2:.75; return n; });
+  return {grp,noz,outerM,midM,glowM}; })();
+function v28PlaceNozzles(){ const T=THRUST[CUR]||{h:6.4,back:-1,w:.38};
+  [[-T.w,T.h*.66,T.back],[T.w,T.h*.66,T.back],[-.38,T.h*.2,-.62],[.38,T.h*.2,-.62]].forEach(([x,y,z],i)=>THR.noz[i].position.set(x,y,z)); }
+v28PlaceNozzles();
+{ const _sh=setHero; setHero=function(k){ const r=_sh(k); try{ v28PlaceNozzles(); }catch(e){} return r; }; }
+function v28Flames(dt,t){
+  const target=BST.dash>=0?1.7:(BST.hover?1.15:BST.launch>0?.85:(AWK.t>=0?.45:0));
+  BST.inten=lerp(BST.inten,target,Math.min(1,dt*14)); BST.launch=Math.max(0,BST.launch-dt*2.5);
+  const on=MODE==='level'&&BST.inten>.04&&!PL.dead; THR.grp.visible=on; if(!on) return;
+  const c=AWK.t>=0?v28HeroCol():0x2aa8ff; THR.outerM.color.setHex(c); THR.glowM.color.setHex(AWK.t>=0?c:0x6ad8ff);
+  THR.noz.forEach((n,i)=>{ const f=BST.inten*n.userData.s*(.85+Math.sin(t*60+i*1.7)*.15); n.scale.set(.75+f*.4,.25+f*1.7,.75+f*.4); });
+  if(Math.random()<BST.inten*.9){ const n=THR.noz[(Math.random()*4)|0]; n.updateMatrixWorld(true); const p=n.localToWorld(new THREE.Vector3(0,-1.2*BST.inten,0));
+    emitGas(p,rigDir(0,-.6,-1),0x9fb4c8); }
+}
+function boostDash(){ if(!v28On()||busy()||BST.dash>=0||BST.cd>0) return;
+  const cost=AWK.t>=0?0:25; if(BST.g<cost){ toast('推进槽不足！'); return; }
+  BST.g-=cost; BST.idle=0; BST.cd=.35;
+  let ix=(KEYS['d']||KEYS['arrowright']?1:0)-(KEYS['a']||KEYS['arrowleft']?1:0)+JOY.x, iz=(KEYS['w']||KEYS['arrowup']?1:0)-(KEYS['s']||KEYS['arrowdown']?1:0)-JOY.y;
+  if(Math.hypot(ix,iz)>.2){ const cd=camera.getWorldDirection(new THREE.Vector3()); cd.y=0; cd.normalize(); let mx=cd.x*iz-cd.z*ix, mz=cd.z*iz+cd.x*ix; const m=Math.hypot(mx,mz)||1; BST.dx=mx/m; BST.dz=mz/m; rig.rotation.y=Math.atan2(BST.dx,BST.dz); }
+  else { BST.dx=Math.sin(rig.rotation.y); BST.dz=Math.cos(rig.rotation.y); }
+  BST.dash=0; SFX.whoosh(.35,true,.8); camKick=Math.max(camKick,.5);
+  emit(rigW(0,2.2,-1),rigDir(0,.1,-1),10,.25,AWK.t>=0?v28HeroCol():0x8fe6ff);
+}
+function v28Hover(){ return v28On()&&rig.position.y>.4&&(KEYS[' ']||BST.hold)&&(BST.g>0||AWK.t>=0)&&!busy(); }
+function v28Grav(){ return BST.dash>=0?0:1; }
+function v28Spd(){ return AWK.t>=0?1.3:1; }
+function awaken(){ if(!v28On()||AWK.t>=0) return; if(AWK.g<AWK.max){ toast('觉醒槽还没满！'); return; }
+  AWK.t=0; AWK.g=AWK.max; BST.g=BST.max; const c=v28HeroCol();
+  banner('觉醒','觉醒 10 秒：伤害、速度提升，推进无限',2.2); SFX.boom(1.4); if(SFX.zap) SFX.zap(1); camKick=1.4;
+  destroyFX(rigW(0,3,0),false,.6); emit(rigW(0,3,0),Yv,40,.45,c); gcT('觉醒/'+(HEROES[CUR]?HEROES[CUR].name:CUR)); }
+const AURA=(function(){ const l=new THREE.PointLight(0xffffff,0,14,2); l.position.set(0,3,0); rig.add(l); return l; })();
+const DMGL=(function(){ const l=new THREE.PointLight(0xff6a1a,0,7,2); l.position.set(0,4,.6); rig.add(l); return l; })();
+function v28Tick(dt,rdt,t){
+  if(MODE!=='level'){ THR.grp.visible=false; AURA.intensity=0; DMGL.intensity=0; AWK.t=-1; return; }
+  BST.cd=Math.max(0,BST.cd-dt);
+  // dash
+  if(BST.dash>=0){ BST.dash+=dt; const k=1-BST.dash/.3, sp=34*(.35+.65*k);
+    rig.position.x+=BST.dx*sp*dt; rig.position.z+=BST.dz*sp*dt; PL.vy=Math.max(PL.vy,0);
+    if(Math.random()<.8) emit(rigW((Math.random()-.5)*.8,1.5+Math.random()*2.5,-.6),rigDir(0,0,-1),2,.12,AWK.t>=0?v28HeroCol():0xbff4ff);
+    if(BST.dash>.3) BST.dash=-1; }
+  // hover: hold space in the air
+  BST.hover=v28Hover();
+  if(BST.hover){ PL.vy=Math.max(PL.vy,lerp(PL.vy,2.2,Math.min(1,dt*10))); if(rig.position.y>9) PL.vy=Math.min(PL.vy,0); if(AWK.t<0) BST.g=Math.max(0,BST.g-34*dt); BST.idle=0; }
+  if(PL.vy>8&&rig.position.y<.6) BST.launch=1;
+  // regen on the ground
+  BST.idle+=dt; if(rig.position.y<.05&&BST.idle>.5) BST.g=Math.min(BST.max,BST.g+50*dt);
+  // awakening
+  if(AWK.t>=0){ AWK.t+=dt; AWK.g=AWK.max*Math.max(0,1-AWK.t/AWK.dur); OV.en=Math.min(OV.enMax,OV.en+8*dt);
+    const c=v28HeroCol(); AURA.color.setHex(c); AURA.intensity=2.2+Math.sin(t*9)*.8;
+    if(Math.random()<.7) emit(rigW((Math.random()-.5)*1.6,Math.random()*4.6,(Math.random()-.5)*1.2),Yv,1,.12,c);
+    if(AWK.t>=AWK.dur){ AWK.t=-1; AWK.g=0; AURA.intensity=0; toast('觉醒结束'); } }
+  else AURA.intensity=0;
+  AWK.ready=AWK.t<0&&AWK.g>=AWK.max;
+  // battle damage: sparks / smoke / fire as HP drops
+  const r=PL.hp/PL.max, lvl=PL.dead?0:r<.15?3:r<.35?2:r<.6?1:0;
+  if(lvl>DMG.lvl&&LV.state==='fight'){ toast(lvl===1?'装甲受损！':lvl===2?'警告：机体严重损坏':'危险！机体即将崩溃'); }
+  DMG.lvl=lvl;
+  if(lvl>0){ const pt=()=>rigW((Math.random()-.5)*1.4,1+Math.random()*3.4,(Math.random()-.5)*.9);
+    if(Math.random()<[0,1.5,3,5][lvl]*dt){ const p=pt(); emit(p,new THREE.Vector3((Math.random()-.5),.7,(Math.random()-.5)),lvl*5,.3,0xffe08a); impact3D(p,false,0xffd070); if(lvl>1&&Math.random()<.3) SFX.whoosh(.06,true,.12); }
+    for(let i=0;i<lvl-1;i++) if(Math.random()<.8) emitGas(pt(),new THREE.Vector3(0,1,0),lvl===3?0x1a1a1a:0x3a3a3a);
+    if(lvl===3&&Math.random()<.7) emit(pt(),Yv,2,.12,0xff5a1f); }
+  DMGL.intensity=PL.dead?0:lvl===3?(1.4+Math.random()*1.6):lvl===2?(Math.random()<.08?2:0):0;
+  v28Flames(dt,t);
+}
+// ---- hooks into existing systems ----
+{ const _lt=levelTick; levelTick=function(dt,rdt){ _lt(dt,rdt); v28Tick(dt,rdt,clock.elapsedTime); }; }
+{ const _he=hitEnemy; hitEnemy=function(e,dmg,force,big){ if(MODE==='level'&&!e.dead){ if(AWK.t>=0) dmg*=1.35; else AWK.g=Math.min(AWK.max,AWK.g+Math.min(5,1+dmg/400)); } return _he(e,dmg,force,big); }; }
+{ const _dp=damagePlayer; damagePlayer=function(n,fx,fz){ const before=PL.hp; _dp(n,fx,fz); if(PL.hp<before&&AWK.t<0) AWK.g=Math.min(AWK.max,AWK.g+(before-PL.hp)/40); }; }
+{ const _rl=resetLevel; resetLevel=function(){ _rl(); BST.g=BST.max; BST.dash=-1; AWK.g=0; AWK.t=-1; DMG.lvl=0; }; }
+addEventListener('keydown',e=>{ if(MODE!=='level') return; const k=e.key.toLowerCase(); if(k==='e') boostDash(); if(k==='r') awaken(); });
+// mobile buttons: 推进 / 觉醒；按住「跳」按钮也能在空中悬停
+(function(){ const st=document.createElement('style'); st.textContent=`
+#mbtns{position:absolute;right:calc(max(14px,env(safe-area-inset-right)) + 200px);bottom:max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:5}
+#mbtns button{width:52px;height:52px;padding:0;border-radius:50%;font-size:10px;line-height:1.15;font-weight:900}
+#mbtns button[data-x=boost]{background:radial-gradient(circle at 45% 35%,#d8fbff,#3ab4e8 55%,#0a3a5a);border:2px solid #9ff4ff}
+#mbtns button[data-x=awk]{background:radial-gradient(circle at 45% 35%,#fff4c0,#a06a1a 60%,#2a1406);border:2px solid #776}
+#mbtns button[data-x=awk].ready{border-color:#ffd23a;box-shadow:0 0 16px #ffd23a;animation:awkPulse .8s infinite alternate}
+#mbtns button[data-x=awk].on{background:radial-gradient(circle at 45% 35%,#fff,var(--hc,#ff6a3a) 60%,#300);box-shadow:0 0 22px var(--hc,#ff6a3a)}
+@keyframes awkPulse{to{transform:scale(1.08)}}`; document.head.appendChild(st);
+  const m=document.createElement('div'); m.id='mbtns'; m.innerHTML='<button data-x="awk">🔥<br>觉醒 R</button><button data-x="boost">🚀<br>推进 E</button>';
+  ($('lvui')||document.body).appendChild(m);
+  m.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.stopPropagation(); initAudio(); if(b.dataset.x==='boost') boostDash(); else awaken(); }));
+  const jb=document.querySelector('#abtns button[data-a=jump]'); if(jb){ jb.addEventListener('pointerdown',()=>{ BST.hold=true; }); ['pointerup','pointercancel','pointerleave'].forEach(ev=>jb.addEventListener(ev,()=>{ BST.hold=false; })); }
+  let tk=0; (function upd(){ requestAnimationFrame(upd); if(++tk%6) return; const a=m.querySelector('[data-x=awk]'); a.classList.toggle('ready',AWK.ready); a.classList.toggle('on',AWK.t>=0); })();
+})();
+// HUD: BOOST + 觉醒 bars under the EN bar
+function v28Bars(c,W,u){
+  const bw=Math.min(W*.44,560*u), x=14*u, y=14*u+26*u+5*u+15*u+7*u, h=13*u, w1=bw*.58, w2=bw*.4, x2=x+bw-w2;
+  c.save(); c.fillStyle='rgba(0,0,0,.65)'; c.fillRect(x-3*u,y-3*u,bw+6*u,h+6*u);
+  c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(x,y,w1,h); c.fillRect(x2,y,w2,h);
+  c.fillStyle=AWK.t>=0?'#ffffff':BST.g<25?'#5a7a8a':'#7af0ff'; c.fillRect(x,y,w1*BST.g/BST.max,h);
+  const hc=(HEROES[CUR]&&HEROES[CUR].col)||'#ff6a3a'; const pulse=AWK.ready?(.6+.4*Math.sin(performance.now()/120)):1;
+  c.globalAlpha=pulse; c.fillStyle=AWK.t>=0?hc:AWK.ready?'#ffd23a':'#c8902a'; c.fillRect(x2,y,w2*AWK.g/AWK.max,h); c.globalAlpha=1;
+  c.font=`900 ${11*u}px Arial`; c.lineWidth=3*u; c.strokeStyle='rgba(0,0,0,.8)'; c.fillStyle='#fff'; c.textAlign='left';
+  const l1='BOOST', l2=AWK.t>=0?tr('觉醒中'):AWK.ready?(LANG==='en'?'AWAKEN READY · R':'觉醒就绪 · R'):tr('觉醒');
+  c.strokeText(l1,x+4*u,y+h-2.5*u); c.fillText(l1,x+4*u,y+h-2.5*u); c.strokeText(l2,x2+4*u,y+h-2.5*u); c.fillText(l2,x2+4*u,y+h-2.5*u);
+  c.restore(); }
+
 function animate(){
   requestAnimationFrame(animate);
   { const nT=performance.now(); if(nT-__lastF<10.5) return; __lastF=nT; }

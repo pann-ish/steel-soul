@@ -18,6 +18,7 @@
 | `hero-slots.json` | 每台机体在关卡里用哪 3 个招式 | `SLOTS` |
 | `hero-shouts.json` | 每台机体出场喊的话 | `SHOUT` |
 | `hero-home-stage.json` | 每台机体的主场场地 | `HERO_STAGE` |
+| `hero-thrusters.json` | 每台机体推进喷口的位置：身高 `h`、背包喷口离背的距离 `back`（负数=往后）、左右间距 `w` | `THRUST` |
 | `elements.json` / `element-colors.json` | 每台机体的属性，以及属性对应的颜色 | `ELEM` / `ELEMCOL` |
 | `entrance-info.json` | 出场动画的说明文字 | `ENT_INFO` |
 | `loading-tips.json` | 载入画面的小技巧 | `LOAD_TIPS` |

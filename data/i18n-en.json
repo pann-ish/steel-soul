@@ -748,5 +748,21 @@
   "追踪光针": "Homing Needles",
   "LOADING…": "LOADING…",
   "……赢了。": "...I won.",
-  "赢啦！！比个耶✌": "We won!! ✌"
+  "赢啦！！比个耶✌": "We won!! ✌",
+  "方向键 移动 · Shift 奔跑 · 空格 跳（空中按住就悬停）· E 推进冲刺 · R 觉醒 · F 普攻 · J/K/L 招式": "Arrows move · Shift run · Space jump (hold in air to hover) · E boost dash · R awaken · F attack · J/K/L skills",
+  "推进": "BOOST",
+  "觉醒": "AWAKEN",
+  "觉醒中": "AWAKENED",
+  "战损": "Battle damage",
+  "推进槽不足！": "Not enough BOOST!",
+  "觉醒槽还没满！": "AWAKEN gauge not full yet!",
+  "觉醒结束": "Awakening over",
+  "装甲受损！": "Armor damaged!",
+  "警告：机体严重损坏": "WARNING: heavy damage",
+  "危险！机体即将崩溃": "DANGER! Mech is breaking down",
+  "：E 推进冲刺（地面、空中都能用），跳起后按住空格可以推进悬停；青色推进槽落地后自动回复。手机：推进按钮冲刺，按住「跳」悬停。": ": E boost dash (on the ground or in the air). After jumping, hold Space to hover. The cyan BOOST gauge refills when you land. Phone: BOOST button to dash, hold JUMP to hover.",
+  "：打中敌人或被打都会充金色觉醒槽，满了按 R（手机点觉醒按钮）觉醒 10 秒：伤害和速度提升、推进不耗槽、EN 回复。": ": Hitting enemies or taking hits fills the gold AWAKEN gauge. When full, press R (phone: AWAKEN button) for 10s of more damage and speed, free BOOST and EN regen.",
+  "：HP 越低，机体冒出越多火花和黑烟，记得捡血包！": ": The lower your HP, the more sparks and smoke your mech gives off. Grab health packs!",
+  "觉醒 10 秒：伤害、速度提升，推进无限": "10s of extra damage & speed, unlimited BOOST",
+  "推进喷射 + 空中冲刺、战损效果、觉醒模式": "Thrusters + air dash, battle damage, AWAKEN mode"
 }

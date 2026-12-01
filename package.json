@@ -1,6 +1,6 @@
 {
   "name": "steel-soul",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "private": true,
   "description": "钢魂烈斗 开发工具（游戏本身不需要构建，直接打开 index.html 即可玩）",
   "scripts": {
