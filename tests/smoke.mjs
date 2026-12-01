@@ -11,7 +11,10 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'http://steel-soul.test/';
-const PAGES = ['index.html', 'all.html'];
+// all.html 只比 index.html 多一个「全解锁」开关，所以完整的必杀测试只在 index.html 上跑，
+// all.html 检查能打开、能进教学、并且确实全解锁。
+const PAGES = [{ file: 'index.html', moves: true, unlockAll: false }, { file: 'all.html', moves: false, unlockAll: true }];
+const SIZE = { width: 640, height: 300 }; // 画面小一点，没显卡的机器上帧率更高
 const args = process.argv.slice(2);
 const videoDir = args.includes('--video') ? args[args.indexOf('--video') + 1] : null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
@@ -24,10 +27,10 @@ const browser = await chromium.launch({
 });
 
 let failed = 0;
-for (const page of PAGES) {
+for (const { file: page, moves, unlockAll } of PAGES) {
   const ctx = await browser.newContext({
-    viewport: { width: 844, height: 390 }, isMobile: false, ignoreHTTPSErrors: true,
-    ...(videoDir ? { recordVideo: { dir: videoDir, size: { width: 844, height: 390 } } } : {}),
+    viewport: SIZE, isMobile: false, ignoreHTTPSErrors: true,
+    ...(videoDir ? { recordVideo: { dir: videoDir, size: SIZE } } : {}),
   });
   // 本地文件直接从仓库读，不需要起服务器
   await ctx.route(BASE + '**', async route => {
@@ -79,7 +82,11 @@ for (const page of PAGES) {
   });
   const heroes = await p.evaluate(() => ALLH.slice()).catch(() => []);
   if (heroes.length !== 8) errors.push(`[机体数量] 预期 8 台，实际 ${heroes.length}`);
-  for (const h of heroes) {
+  await step(`全解锁开关 = ${unlockAll}`, async () => {
+    const v = await p.evaluate(() => UNLOCK_ALL);
+    if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);
+  });
+  for (const h of moves ? heroes : []) {
     await step(`机体 ${h}：进训练场，放 3 个必杀`, async () => {
       const name = await p.evaluate(h => { FLOW.mode = 'single'; FLOW.stage = 'space'; FLOW.hero = h; setHero(h); startCampaign(); return HEROES[h].name; }, h);
       await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
