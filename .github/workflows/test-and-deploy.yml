@@ -1,0 +1,69 @@
+# 钢魂烈斗：每次推送自动跑冒烟测试；main 分支测试通过才部署到 GitHub Pages。
+# 注意：部署这一步需要在仓库 Settings → Pages → Build and deployment → Source 选「GitHub Actions」。
+name: 测试并部署
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    name: 冒烟测试
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: 安装测试工具
+        run: npm ci
+      - name: 安装浏览器
+        run: npx playwright install --with-deps chromium
+      - name: 跑冒烟测试（并录像）
+        run: npm run test:video
+      - name: 测试失败时上传录像，方便看哪里出错
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-videos
+          path: test-videos/
+          retention-days: 7
+
+  deploy:
+    name: 部署到 GitHub Pages
+    needs: smoke-test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - name: 只打包玩家需要的文件
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git*' --exclude '.github' --exclude 'tests' --exclude 'node_modules' \
+            --exclude 'package.json' --exclude 'package-lock.json' --exclude '_site' ./ _site/
+          ls _site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
