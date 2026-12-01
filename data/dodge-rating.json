@@ -1,0 +1,6 @@
+{
+  "MISS": {"c":"#ff5a4a","dmg":0,"sub":""},
+  "PERFECT": {"c":"#ffd23a","dmg":950,"sub":"完美闪避！"},
+  "GREAT": {"c":"#4fe0ff","dmg":650,"sub":"漂亮！"},
+  "GOOD": {"c":"#7aff8a","dmg":420,"sub":"闪避成功"}
+}

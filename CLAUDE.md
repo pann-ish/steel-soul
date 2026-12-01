@@ -1,6 +1,8 @@
 # 钢魂烈斗 开发说明
 
-- 游戏就是 `index.html` 一个文件（three.js r128，从 CDN 加载）。改游戏只改 `index.html`。
+- 游戏代码在 `index.html`（three.js r128，从 CDN 加载），数据表在 `data/*.json`（关卡、章节、敌人、皮肤、翻译、音乐等，说明见 `data/README.md`）。
+  `index.html` 里用 `__DATA__("文件名")` 占位，构建时填回去，所以 **`index.html` 不能直接打开玩**，要先 `npm run build` 再打开 `_site/index.html`。
+- 改数值、文字优先改 `data/`；数据表里不能放函数（含函数的表仍留在 `index.html`）。
 - **不要创建或修改 `all.html`**：全解锁版由 `tools/build.mjs` 从 `index.html` 自动生成（只改 manifest、标题和 `UNLOCK_ALL`）。
   如果改了 index.html 里这三行，要同步修改 `tools/build.mjs` 里的 `ALL_EDITS`。
 - **版本号只写在 `package.json` 的 `version`**。`sw.js` 的 `VERSION` 由构建自动填写，不要手改。发新版本时改 `package.json` 的 version，并更新 README 的版本徽章。
