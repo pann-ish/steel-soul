@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const quick = args.includes('--quick'); // 快速模式：只测能打开、能进教学，不放必杀（约 1 分钟）
 const videoDir = args.includes('--video') ? args[args.indexOf('--video') + 1] : null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4' };
 // 第三方统计/字体加载失败与游戏无关，不算错误
 const IGNORE = [/goatcounter|gc\.zgo\.at/i, /fonts\.(googleapis|gstatic)/i, /Failed to load resource/i, /ServiceWorker|service worker/i];
 
@@ -74,6 +74,10 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     // 云端/CI 没有显卡，用最低画质让测试跑得快一些
     await p.evaluate(() => applyQuality('low'));
     await caption(page + ' 载入完成'); await p.waitForTimeout(1500);
+  });
+  await step('背景音乐能下载并播放', async () => {
+    await p.evaluate(() => { initAudio(); playTrack('space'); });
+    await p.waitForFunction(() => MUS.cache.space && MUS.cache.space.duration > 5, null, { timeout: 30000, polling: 200 });
   });
   await step('新手教学战开打', async () => {
     await caption('新手教学');

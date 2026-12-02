@@ -10,6 +10,7 @@
 //
 // 只用 Node 自带的模块，不需要 npm install。
 import { readFile, writeFile, rm, mkdir, cp, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -79,8 +80,15 @@ let sw = await readFile(path.join(ROOT, 'sw.js'), 'utf8');
 const VER_RE = /const VERSION = '[^']*';/;
 if (!VER_RE.test(sw)) fail("sw.js 里找不到 const VERSION = '...'; 这一行");
 sw = sw.replace(VER_RE, `const VERSION = '${stamp}';`);
+// 把 assets/ 里的文件清单写进 sw.js，安装成 App 后离线也能玩（音乐、海报都会预先缓存）
+async function listFiles(dir, rel = '') { const out = []; for (const e of await readdir(path.join(dir, rel), { withFileTypes: true })) {
+  const r = rel ? rel + '/' + e.name : e.name; if (e.isDirectory()) out.push(...await listFiles(dir, r)); else out.push(r); } return out; }
+const assetList = existsSync(path.join(ROOT, 'assets')) ? (await listFiles(path.join(ROOT, 'assets'))).sort().map(f => './assets/' + f) : [];
+if (!/const ASSETS = \[\];/.test(sw)) fail("sw.js 里找不到 const ASSETS = []; 这一行");
+sw = sw.replace(/const ASSETS = \[\];/, `const ASSETS = ${JSON.stringify(assetList)};`);
 await writeFile(path.join(OUT, 'sw.js'), sw);
 
 console.log(`✓ 构建完成 → _site/   版本 ${stamp}`);
 console.log(`  data/ 里 ${used.size} 个数据表已填入 index.html`);
 console.log(`  index.html → all.html（全解锁版）已自动生成`);
+console.log(`  assets/ 里 ${assetList.length} 个资源文件已加入离线缓存清单`);

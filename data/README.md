@@ -27,11 +27,10 @@
 | `feedback-tags.json` / `feedback-tags-en.json` | 反馈问卷的选项（中文 / 英文） | `FB_TAGS` / `FB_TAGS_EN` |
 | `i18n-en.json` | 英文版翻译 | `I18N_EN` |
 | `tutorial-en.json` | 新手教学的英文提示 | `TUT_EN` |
-| `music.json` | 背景音乐（base64 音频，不要手改） | `TRACK_B64` |
-| `loading-art.json` | 载入画面海报（base64 图片，不要手改） | `LOAD_ART` |
 
 ## 注意
 
 - JSON 格式比较严格：字符串用双引号，最后一项后面不能有逗号，不能写注释。格式写错时 `npm run build` 会提示是哪个文件。
 - 新增数据表：在 `index.html` 写 `const 名字=__DATA__("文件名");`，再在这里放 `文件名.json`。
+- 背景音乐和载入海报不在这里，而是独立文件，放在 `assets/music/`（`.m4a`）和 `assets/loading/`（`.jpg`），换文件就能换音乐或海报。
 - 每个文件都必须被 `index.html` 用到，否则构建会报错，防止留下没人用的旧文件。
