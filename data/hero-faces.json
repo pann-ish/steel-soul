@@ -1,0 +1,10 @@
+{
+  "blaze":     {"w": 0.78, "h": 0.74, "d": 0.82, "y": 0.02, "finLen": 1.25, "finAng": 0.62, "fin": "gold", "doubleFin": true,  "crest": "red",  "mask": "white", "chin": "red", "eye": "#7dff6a", "keep": []},
+  "saber":     {"w": 0.64, "h": 0.7,  "d": 0.76, "y": 0.04, "finLen": 1.1,  "finAng": 0.7,  "fin": "gold", "doubleFin": false, "crest": "red",  "mask": "white", "chin": "red", "eye": "#7dff6a", "keep": [4, 5]},
+  "goliath":   {"w": 0.74, "h": 0.66, "d": 0.8,  "y": 0.02, "finLen": 0.8,  "finAng": 0.95, "fin": "gold", "doubleFin": false, "crest": "red",  "mask": "white", "chin": "red", "eye": "#ffd23a", "keep": []},
+  "shade":     {"w": 0.66, "h": 0.66, "d": 0.8,  "y": 0.02, "finLen": 1.15, "finAng": 0.5,  "fin": "red",  "doubleFin": false, "crest": "dark", "mask": "dark",  "chin": "red", "eye": "#ff3a4a", "keep": [3, 4]},
+  "volt":      {"w": 0.62, "h": 0.72, "d": 0.8,  "y": 0.04, "finLen": 1.0,  "finAng": 0.78, "fin": "gold", "doubleFin": false, "crest": "blue", "mask": "white", "chin": "red", "eye": "#9ff4ff", "keep": [3]},
+  "lemonwolf": {"w": 0.64, "h": 0.68, "d": 0.78, "y": 0.02, "finLen": 0.95, "finAng": 0.72, "fin": "gold", "doubleFin": false, "crest": "blue", "mask": "white", "chin": "red", "eye": "#bff4ff", "keep": [4, 6]},
+  "junxiang":  {"w": 0.6,  "h": 0.7,  "d": 0.76, "y": 0.02, "finLen": 1.05, "finAng": 0.68, "fin": "gold", "doubleFin": false, "crest": "pink", "mask": "white", "chin": "red", "eye": "#ff7ae6", "noEars": true, "keep": [5, 6, 7, 8, 9, 10, 11]},
+  "yunhong":   {"w": 0.62, "h": 0.7,  "d": 0.78, "y": 0.02, "finLen": 1.0,  "finAng": 0.74, "fin": "gold", "doubleFin": false, "crest": "teal", "mask": "white", "chin": "red", "eye": "#4fe0c0", "keep": [6, 7]}
+}

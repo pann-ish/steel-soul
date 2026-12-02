@@ -35,6 +35,38 @@
   .cs.on{background:rgba(255,90,40,.35)!important;border-color:#ff6a3a!important}
   #flash{position:absolute;inset:0;background:radial-gradient(circle,rgba(255,170,60,.35),transparent 60%);opacity:0;pointer-events:none;transition:opacity .15s}
 </style>
+<style id="compactPhone">
+/* v2.8.1 手机横屏（高度 ≤ 500px）紧凑版：主菜单改多列、面板行距变小、选人页和战役章节卡变小。
+   选择器前面加 html body 是为了压过后面载入的样式。 */
+@media (max-height:500px){
+  html body #menu.show{display:grid;grid-template-columns:repeat(2,minmax(0,270px));grid-auto-rows:min-content;align-content:center;justify-content:start;column-gap:10px;row-gap:6px;padding-left:max(4vw,14px,env(safe-area-inset-left))}
+  html body #menu h2,html body #menu .who{grid-column:1/-1}
+  html body #menu h2{font-size:26px;line-height:1.1;margin:0}
+  html body #menu .who{margin:0 0 2px;font-size:11px}
+  html body #menu .mbtn{width:100%;margin:0;padding:6px 11px;font-size:13px;gap:8px;border-radius:10px;min-width:0}
+  html body #menu .mbtn i{font-size:17px}
+  html body #menu .mbtn span{min-width:0}
+  html body #menu .mbtn small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html body .panel{max-height:92vh;padding-top:10px;padding-bottom:10px}
+  html body .panel h3{margin-bottom:6px;font-size:16px}
+  html body .row{padding:5px 4px;font-size:13px}
+  html body #heroSel .selT,html body #stageSel .selT{font-size:16px;top:max(6px,env(safe-area-inset-top))}
+  html body .skinRow{gap:4px;margin-bottom:4px}
+  html body .skinRow button{font-size:10px;padding:3px 7px}
+  html body #hsUlt{margin-bottom:4px}
+  html body #campSel{padding-top:50px}
+  html body .chap{padding:7px 12px 7px 50px;border-radius:11px}
+  html body .chap .no{font-size:22px;left:9px}
+  html body .chap b{font-size:14px}
+  html body .chap small{font-size:10px}
+  html body .chap .st{font-size:13px;top:7px}
+}
+@media (max-height:500px) and (min-width:640px){
+  html body #menu.show{grid-template-columns:repeat(3,minmax(0,1fr));justify-content:stretch;padding-right:max(12px,calc(100vw - 760px));box-sizing:border-box}
+  html body #chapList{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(980px,96vw);margin:0 auto}
+  html body #chapList .chap{width:auto;margin:0}
+}
+</style>
 </head>
 <body>
 <style>@keyframes spin{to{transform:rotate(360deg)}}#loadScr{position:fixed;inset:0;z-index:200;overflow:hidden;background:radial-gradient(ellipse 70% 45% at 50% 52%,#ff5a1f 0%,#8a1a06 38%,#1a0604 72%,#07070c 100%);color:#fff;font-family:"PingFang SC","Microsoft YaHei",sans-serif;transition:opacity .45s;display:flex;flex-direction:column;align-items:center}
@@ -1092,7 +1124,8 @@ function renderCutIn(){
   cutCam.lookAt(tmpV.x,tmpV.y+.02,tmpV.z); cutCam.aspect=cvW/b.h; cutCam.updateProjectionMatrix();
   const bg=scene.background, wv=warp.visible; scene.background=OV.cut.green?cutBgG:cutBg; warp.visible=false; warpCore.visible=false; SPACE.visible=false; dust.visible=false;
   renderer.setScissorTest(true); renderer.setScissor(b.x,cvH-b.y-b.h,cvW,b.h); renderer.setViewport(b.x,cvH-b.y-b.h,cvW,b.h);
-  renderer.render(scene,cutCam);
+  const shAU=renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate=false;   // v2.8.1: 特写画面沿用本帧阴影，不再重算一遍
+  renderer.render(scene,cutCam); renderer.shadowMap.autoUpdate=shAU;
   renderer.setScissorTest(false); renderer.setViewport(0,0,cvW,cvH);
   scene.background=bg; warp.visible=wv; warpCore.visible=true; SPACE.visible=true; dust.visible=true;
 }
@@ -2753,7 +2786,7 @@ HEROES.lemonwolf.moves.push({name:'合体·冰狼重炮',cut:['合体技·冰狼
 // BLAZE combo name for UI cards
 HEROES.blaze.moves.push({name:'合体·雷炎螺旋钻'});
 
-const PERF={acc:0,n:0};
+const PERF={acc:0,n:0,hold:0};
 function applyQuality(k){ QKEY=k; Q=QPRE[k]; try{localStorage.setItem('blaze_q',k);}catch(e){}
   composer=Q.bloom?composerBloom:null; curPR=Q.pr; renderer.setPixelRatio(curPR); renderer.setSize(innerWidth,innerHeight);
   if(composerBloom){ composerBloom.setPixelRatio&&composerBloom.setPixelRatio(curPR); composerBloom.setSize(innerWidth,innerHeight); }
@@ -4424,6 +4457,56 @@ function keyOfCfg(cfg){ return GD_KEYS.find(k=>HEROES[k]&&HEROES[k].cfg===cfg); 
 const _gdBuild=buildHero; buildHero=function(cfg,parent){ const h=_gdBuild(cfg,parent); const k=keyOfCfg(cfg); if(k){ gundamize(h,k); gdGear(h,k); } return h; };
 GD_KEYS.forEach(k=>{ const H=HEROES[k]; if(H&&H.h){ gundamize(H.h,k); gdGear(H.h,k); } });
 try{ Object.keys(PARTNER_INST).forEach(k=>{ if(GD_KEYS.includes(k)){ gundamize(PARTNER_INST[k],k); gdGear(PARTNER_INST[k],k); } }); }catch(e){}
+// ================= v2.8.1: 高达风格头部（8 台机体） =================
+// 原来的球形头和简笔眼睛全部隐藏，换成统一的机甲头盔：V 字天线 + 额冠宝石、深色眼槽里一对斜长发光眼、
+// 白色面罩加散热口、红色下巴、护颊、耳侧感应器、太阳穴机炮。各机体的参数和要保留的原配件写在 data/hero-faces.json。
+const FACES=__DATA__("hero-faces");
+const FC_MAT={ gold:GD_Y, red:GD_R, blue:GD_B, dark:GD_D,
+  white:pm(0xeef1f5,{metalness:.25,roughness:.35,clearcoat:.8}), pink:pm(0xff4fd8,{metalness:.4,roughness:.3,clearcoat:.8}), teal:pm(0x2fbfa0,{metalness:.4,roughness:.3,clearcoat:.8}) };
+function fcMat(n){ return FC_MAT[n]||GD_Y; }
+function fcEyeMat(hex){ const c=parseInt(String(hex).replace('#',''),16); return new THREE.MeshStandardMaterial({color:0x101010,emissive:c,emissiveIntensity:1.15,metalness:0,roughness:1,side:THREE.DoubleSide}); }   // 不关色调映射，眼睛才不会被泛光冲成白色
+function fcBlade(len,wid,mat,parent){ const s=new THREE.Shape(); s.moveTo(-wid*.5,0); s.lineTo(wid*.5,0); s.lineTo(wid*.12,len); s.lineTo(-wid*.18,len*.93); s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:.035,bevelEnabled:false}); g.translate(0,0,-.0175); return add(new THREE.Mesh(g,mat),parent); }
+function fcEye(w,h,mat,parent,side){ const s=new THREE.Shape(); // 斜长的机甲眼：内侧低、外侧高并收尖
+  s.moveTo(-w*.5,-h*.35); s.lineTo(w*.38,-h*.5); s.lineTo(w*.5,h*.5); s.lineTo(-w*.42,h*.2); s.closePath();
+  const m=add(new THREE.Mesh(new THREE.ShapeGeometry(s),mat),parent); m.scale.x=side; return m; }
+function gundamFace(hd,k,mats){ if(!hd||hd.userData.gface) return; const F=FACES[k]; if(!F) return; hd.userData.gface=1;
+  hd.children.forEach((o,i)=>{ if(!F.keep.includes(i)) o.visible=false; });          // 隐藏原来的头，只留特色配件
+  const W=F.w, H=F.h, D=F.d, g=G(hd,0,F.y,0); g.name='gface';
+  const main=mats.main, dark=GD_D, eye=fcEyeMat(F.eye), mask=fcMat(F.mask), chin=fcMat(F.chin), crest=fcMat(F.crest), fin=fcMat(F.fin);
+  // 头盔：顶盖 + 后脑 + 压在眼睛上方的前额帽檐
+  B(W*.9,H*.36,D*.9,main,g,0,H*.31,-D*.03,0,0,0,.07);
+  B(W*.86,H*.7,D*.55,main,g,0,-H*.03,-D*.2,0,0,0,.07);
+  B(W*.88,H*.13,D*.3,main,g,0,H*.16,D*.34,-.5,0,0,.04);
+  // 护颊：往前、往内斜，把脸框起来
+  [-1,1].forEach(s=>B(W*.19,H*.6,D*.72,main,g,s*W*.41,-H*.08,D*.06,0,s*.3,0,.05));
+  // 耳侧感应器
+  if(!F.noEars) [-1,1].forEach(s=>{ C(H*.16,H*.16,W*.09,dark,g,s*W*.53,H*.02,-D*.04,0,0,Math.PI/2,20); C(H*.085,H*.085,W*.1,eye,g,s*W*.54,H*.02,-D*.04,0,0,Math.PI/2,16); });
+  // 窄眼槽 + 一对斜长发光眼 + 泪线
+  B(W*.6,H*.15,D*.1,dark,g,0,H*.05,D*.42,0,0,0,.015);
+  [-1,1].forEach(s=>{ const e=fcEye(W*.22,H*.085,eye,g,s); e.position.set(s*W*.145,H*.055,D*.475);
+    B(W*.012,H*.08,.02,dark,g,s*W*.1,-H*.06,D*.49,0,0,s*-.3,.004); });
+  // 面罩 + 中线 + 散热口
+  B(W*.36,H*.24,D*.13,mask,g,0,-H*.2,D*.43,.12,0,0,.03);
+  B(W*.025,H*.2,D*.14,mask,g,0,-H*.19,D*.45,.12,0,0,.008);
+  [-1,1].forEach(s=>{ for(let i=0;i<2;i++) B(W*.1,H*.022,.02,dark,g,s*W*.09,-H*(.15+i*.06),D*.505-i*.008,.12,0,0,.004); });
+  // 下巴
+  B(W*.2,H*.09,D*.15,chin,g,0,-H*.355,D*.41,.15,0,0,.02);
+  // 太阳穴机炮
+  [-1,1].forEach(s=>{ C(.026,.026,.1,dark,g,s*W*.31,H*.13,D*.44,Math.PI/2,0,0,10); });
+  // 额冠 + 宝石
+  B(W*.2,H*.17,D*.13,crest,g,0,H*.27,D*.47,-.2,0,0,.02);
+  const jw=add(new THREE.Mesh(new THREE.OctahedronGeometry(W*.045),eye),g,0,H*.28,D*.545); jw.scale.set(1,1.3,.6);
+  // V 字天线（可选双 V）
+  const L=W*F.finLen, a=F.finAng, base=new THREE.Vector3(0,H*.32,D*.5);
+  [-1,1].forEach(s=>{ const b=fcBlade(L,W*.1,fin,g); b.position.copy(base).add(new THREE.Vector3(s*W*.05,0,0)); b.rotation.z=-s*a;
+    if(F.doubleFin){ const b2=fcBlade(L*.62,W*.08,fin,g); b2.position.copy(base).add(new THREE.Vector3(s*W*.09,-H*.02,-.03)); b2.rotation.z=-s*(a+.45); } });
+  return g; }
+function fcApplyHero(h,k){ try{ if(h&&h.head) gundamFace(h.head,k,h.m); }catch(e){ console.warn('face',k,e); } }
+try{ gundamFace(head,'blaze',M); }catch(e){ console.warn('face blaze',e); }
+GD_KEYS.forEach(k=>{ const H=HEROES[k]; if(H&&H.h) fcApplyHero(H.h,k); });
+try{ Object.keys(PARTNER_INST).forEach(k=>fcApplyHero(PARTNER_INST[k],k)); }catch(e){}
+{ const _fb=buildHero; buildHero=function(cfg,parent){ const h=_fb(cfg,parent); const k=keyOfCfg(cfg); if(k) fcApplyHero(h,k); return h; }; }
 
 // ================= weapon follow-ups =================
 const FU_INFO={saber:['光波斩','#55e6ff'],goliath:['火箭飞拳','#ff8a2a'],shade:['光束苦无','#ff3a4a'],volt:['浮游炮齐射','#9ff4ff'],lemonwolf:['冰晶光束','#bff4ff'],junxiang:['音波环','#ff4fd8'],yunhong:['追踪光针','#4fe0c0']};
@@ -5209,8 +5292,10 @@ function animate(){
   shake+=camKick*.02;
   if(shake){camera.position.x+=(Math.random()-.5)*shake*4; camera.position.y+=(Math.random()-.5)*shake*4;}
   try{ gradeTick(rdt||dt); motesTick(rdt||dt); }catch(e){}
+  if(typeof lbTick==='function') lbTick();
   if(!(APP.state==='cover'&&typeof COVER_ART!=='undefined')) composer? composer.render() : renderer.render(scene,camera);
   // adaptive resolution: drop pixel ratio when frames are slow, recover when smooth
+  if(OV.cut||(typeof busy==='function'&&busy())){ PERF.hold=1.5; PERF.acc=0; PERF.n=0; } else if(PERF.hold>0){ PERF.hold-=rdt; PERF.acc=0; PERF.n=0; }   // v2.8.1: 特写和放招时不改分辨率，避免重新分配画面缓冲造成卡顿
   PERF.acc+=rdt; PERF.n++; if(PERF.acc>1.5&&!rec&&!DRES.on){ const fps=PERF.n/PERF.acc; PERF.acc=0; PERF.n=0;
     let np=curPR; if(fps<42) np=Math.max(.7,curPR-.15); else if(fps>56) np=Math.min(Q.pr,curPR+.1);
     if(Math.abs(np-curPR)>.04){ curPR=np; renderer.setPixelRatio(curPR); renderer.setSize(innerWidth,innerHeight); if(composerBloom){ composerBloom.setPixelRatio&&composerBloom.setPixelRatio(curPR); composerBloom.setSize(innerWidth,innerHeight);} } }
@@ -5220,6 +5305,31 @@ function animate(){
   octx.clearRect(0,0,ov.width,ov.height); if(APP.state==='game') drawOverlay(octx,ov.width,ov.height,rdt); else drawPoster(octx,ov.width,ov.height); shellTick(rdt); posterTick(rdt); wxTick(rdt); hazardTick(dt); auraTick();
   recDraw();
 }
+// v2.8.1: 灯光数量稳定器。three.js 里「看得见的点光源 / 聚光灯数量」一变，所有材质都要重新编译着色器，
+// 放招时特效灯一开一关、换机体时各自的灯显示隐藏，都会造成卡顿。这里给每盏灯配一盏看不见的替身灯：
+// 真灯隐藏时替身亮起，让总数永远不变。
+const LB={pt:[],sp:[],dpt:[],dsp:[],n:0};
+function lbCollect(){ const pt=[], sp=[]; scene.traverse(o=>{ if(o.userData.lbDummy) return; if(o.isPointLight) pt.push(o); else if(o.isSpotLight) sp.push(o); });
+  LB.pt=pt; LB.sp=sp;
+  while(LB.dpt.length<pt.length){ const d=new THREE.PointLight(0x000000,0,.001); d.userData.lbDummy=true; d.position.set(0,-900,0); d.visible=false; scene.add(d); LB.dpt.push(d); }
+  while(LB.dsp.length<sp.length){ const d=new THREE.SpotLight(0x000000,0,.001); d.userData.lbDummy=true; d.position.set(0,-900,0); d.visible=false; scene.add(d); LB.dsp.push(d); } }
+function lbShown(o){ for(let q=o;q;q=q.parent){ if(!q.visible) return false; } return true; }
+function lbTick(){ if(LB.n++%90===0) lbCollect();
+  let a=0; LB.pt.forEach(l=>{ if(!lbShown(l)) a++; }); LB.dpt.forEach((d,i)=>{ d.visible=i<a; });
+  let b=0; LB.sp.forEach(l=>{ if(!lbShown(l)) b++; }); LB.dsp.forEach((d,i)=>{ d.visible=i<b; }); }
+lbCollect();
+// v2.8.1: 所有招式特效、大招、推进火焰都建好之后再预编译一次着色器，避免第一次放招时卡顿
+function precompileAll(){ lbCollect(); const hidden=[]; scene.traverse(o=>{ if(!o.visible&&!o.userData.lbDummy){ hidden.push(o); o.visible=true; } }); LB.dpt.forEach(d=>d.visible=false); LB.dsp.forEach(d=>d.visible=false);
+  try{ renderer.compile(scene,camera);
+    // 特写是直接画到屏幕（不经过泛光后处理），着色器版本不同：在 1×1 像素里按特写的方式各画一次（红 / 绿背景），提前编译好
+    const bg=scene.background, rt0=renderer.getRenderTarget(); renderer.setRenderTarget(null); renderer.setScissorTest(true); renderer.setScissor(0,0,1,1); renderer.setViewport(0,0,1,1);
+    [cutBg,cutBgG].forEach(t=>{ scene.background=t; renderer.render(scene,cutCam); });
+    scene.background=bg; renderer.setRenderTarget(rt0); renderer.setScissorTest(false); renderer.setViewport(0,0,renderer.domElement.width/renderer.getPixelRatio(),renderer.domElement.height/renderer.getPixelRatio());
+  }catch(e){ console.warn('precompile',e); } hidden.forEach(o=>o.visible=false); lbTick(); }
+precompileAll();
+// 进关卡时（开场字幕那 2 秒里）和切换画质后再预热一次：换场地、换画质都会让着色器失效
+{ const _el=enterLevel; enterLevel=function(){ const r=_el.apply(this,arguments); setTimeout(()=>{ try{ precompileAll(); }catch(e){} },60); return r; }; }
+{ const _aq=applyQuality; applyQuality=function(k){ const r=_aq(k); setTimeout(()=>{ try{ precompileAll(); }catch(e){} },60); return r; }; }
 animate();
 try{ snapAll(); }catch(e){ console.warn('snap',e); }
 loadScreen(true,'载入完成！',100); setTimeout(()=>loadScreen(false),600);

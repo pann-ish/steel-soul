@@ -111,10 +111,14 @@ for (const { file: page, moves, unlockAll } of PAGES) {
       await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
       for (let i = 0; i < 3; i++) {
         await caption(`${page} · ${name} · 必杀 ${i + 1}/3`);
+        const prog0 = await p.evaluate(() => renderer.info.programs.length);
         const started = await p.evaluate(i => { OV.en = 9999; PL.hp = PL.max; trySlot(i); return busy(); }, i);
         if (!started) throw new Error(`必杀 ${i + 1} 没有放出来`);
         await p.waitForTimeout(400);
         await waitIdle();
+        // 防卡顿：放招时现场编译的着色器不能太多（灯光数量一变会一次编译十几个，手机上会卡）
+        const compiled = await p.evaluate(p0 => renderer.info.programs.length - p0, prog0);
+        if (compiled > 4) throw new Error(`必杀 ${i + 1} 放招时现场编译了 ${compiled} 个着色器，会卡顿`);
       }
       await p.evaluate(() => toMenu());
     });
