@@ -4523,6 +4523,21 @@ function gundamFace(hd,k,mats){ if(!hd||hd.userData.gface) return; const F=FACES
   return g; }
 const FC_MONO=[];   // 单眼左右扫视
 (function monoScan(){ requestAnimationFrame(monoScan); const t=performance.now()/1000; FC_MONO.forEach((o,i)=>{ o.m.position.x=Math.sin(t*1.6+i)*o.r*(Math.sin(t*.7+i)>-.2?1:.15); }); })();
+// ================= v2.9: 招式按钮改成圆形招式图片 =================
+// 三个招式按钮：圆形，里面是这招的游戏画面（assets/icons/机体-编号.jpg），外圈用机体颜色，底部写招式名和按键。
+// 觉醒按钮用火焰图（assets/icons/awaken.jpg）。跳跃、推进按钮不变。
+(function(){ const st=document.createElement('style'); st.textContent=`
+#abtns button[data-s]{clip-path:none!important;border-radius:50%!important;border:3px solid var(--hc,#fff)!important;box-shadow:0 0 12px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.35)!important;overflow:hidden;position:relative;padding:0!important}
+#abtns button[data-s] .icLab{position:absolute;left:0;right:0;bottom:0;padding:10px 2px 3px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.88));font-size:10px;font-weight:900;line-height:1.05;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#abtns button[data-s] .icLab small{display:block;font-size:8px;opacity:.8}
+#mbtns button[data-x=awk]{background:center/cover no-repeat url(assets/icons/awaken.jpg)!important;position:relative;overflow:hidden;text-shadow:0 1px 3px #000}`; document.head.appendChild(st); })();
+function iconMoveUI(){ document.querySelectorAll('#abtns button[data-s]').forEach(b=>{ const i=+b.dataset.s; if(b.style.display==='none') return;
+  const H=HEROES[CUR], ix=slotsOf(CUR)[i], name=CUR==='blaze'?(BLAZE_MV[['kick','drill','green','super','combo'][ix]]||''):(H.moves[ix]&&H.moves[ix].name||'');
+  const short=skillShort({name});
+  b.style.setProperty('background',`center/cover no-repeat url(assets/icons/${CUR}-${i}.jpg)`,'important');
+  b.innerHTML=`<span class="icLab">${tr(short)}<small>${'JKL'[i]}</small></span>`; }); }
+{ const _um=updateMoveUI; updateMoveUI=function(){ const r=_um.apply(this,arguments); try{ iconMoveUI(); }catch(e){} return r; }; }
+try{ iconMoveUI(); }catch(e){}
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
