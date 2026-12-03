@@ -4987,6 +4987,24 @@ BASIC_SET.blaze=[
       const pose=S.pose, fx=S.fx;
       S.pose=function(P,q,T){ return pose.call(this,P,(T!=null&&T<this.h)?wq(T,this.h):q,T); };
       S.fx=function(p,c){ fx.call(this,p,c); try{ bzShock(p.clone?p.clone():p,Math.min(3,i),col); }catch(e){} }; }); }); })();
+// ================= v2.9: 合体技修正 =================
+// 1. 搭档出现时离主机太近就往旁边推开，不再叠在一起
+// 2. 主机每次打中，搭档也同步出手（面向敌人前冲一拳 / 一刀 + 冲击火花），不再呆站
+// 3. 合体技期间镜头不会拉太远，两台机体都看得清
+// 4. 冰山碎拳的冰块：镜头太近时自动变透明，不再挡住画面
+{ const _sp=summonPartner; summonPartner=function(key,x,z,yaw){ const hr=CUR==='blaze'?mech:HEROES[CUR].h.root; const hx=hr.position.x||0, hz=hr.position.z||0;
+    if(Math.hypot(x-hx,z-hz)<2.6) x=hx+(x>=hx?1:-1)*3.0; return _sp(key,x,z,yaw); }; }
+const PTX={atk:0,fx:0};
+['strike','strikeArea','strikeLine'].forEach(n=>{ const f=window[n]; if(typeof f!=='function') return; window[n]=function(){ if(PT.on&&PTX.atk<=.05){ PTX.atk=.34; PTX.fx=0; } return f.apply(this,arguments); }; });
+{ const _pp=partnerPost; partnerPost=function(dt,t){ if(PT.on&&PTX.atk>0){ PTX.atk-=dt; const k=Math.sin(Math.min(1,(.34-PTX.atk)/.34)*Math.PI), P=PT.P, r=PT.h.root;
+      r.rotation.y=lerp(r.rotation.y,Math.atan2(-r.position.x,TGT-r.position.z),Math.min(1,dt*14));
+      P.rUp=lerp(P.rUp,-1.65,k); P.rEl=lerp(P.rEl,-.08,k); P.lean=lerp(P.lean||0,.42,k); P.crouch=lerp(P.crouch||0,.25,k); P.waistY=lerp(P.waistY||0,-.5,k);
+      if(PT.h.ext.len!==undefined&&PT.key==='saber'){ PT.h.ext.len=Math.max(PT.h.ext.len,2.2); PT.h.ext.trailOn=k>.2; }
+      if(!PTX.fx&&k>.8){ PTX.fx=1; try{ const hp=handW(PT.h,1), col=parseInt(HEROES[PT.key].col.slice(1),16); impact3D(hp,false,col); emit(hp,rigDir(0,.2,1),12,.25,col); ringFX(hp,col,.4,hp.y,.25,.05); }catch(e){} } }
+    return _pp(dt,t); }; }
+{ const _ss=setShot; setShot=function(th,ph,d,tgt,o){ if(typeof HM!=='undefined'&&HM.on&&HM.move&&/^合体/.test(HM.move.name)) d=Math.min(d,14); return _ss(th,ph,d,tgt,o); }; }
+{ const _ib=iceBlock; iceBlock=function(getPos,size,dur){ const before=scene.children.length; const r=_ib(getPos,size,dur); const m=scene.children[scene.children.length-1];
+    if(m&&m.isMesh&&scene.children.length>before){ const op=m.material.opacity; PFX.push({tick(){ if(!m.parent) return false; const d=camera.position.distanceTo(m.position); m.material.opacity=d<size*2.2?.16:op; return true; }}); } return r; }; }
 /* homing dash: close the gap to the locked enemy (Gundam boost-step), with afterimage streaks */
 const _tryBasic=tryBasic; tryBasic=function(){ const t0=BASIC.t; _tryBasic(); if(BASIC.t===0&&BASIC.S&&MODE==='level'&&LV.target){
   const S=BASIC.S; BASIC.lunge=Math.max(0,Math.min(8.5,TGT-2.2))*Math.max(S.lg,S.area==='ring'?0:.6);
