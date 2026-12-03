@@ -94,9 +94,11 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     await caption('推进 / 觉醒');
     await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
     await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
-    const z0 = await p.evaluate(() => rig.position.z);
+    // 只检查冲刺有没有启动（场上随机位置的训练机器人可能挡住冲刺距离，不能用移动距离判断）
+    await p.evaluate(() => { window.__dashSeen = false; const f = () => { if (BST.dash >= 0) window.__dashSeen = true; else if (!window.__dashSeen) requestAnimationFrame(f); }; requestAnimationFrame(f); });
     await p.keyboard.press('e');
-    await p.waitForFunction(z0 => BST.dash < 0 && Math.abs(rig.position.z - z0) > 3, z0, { timeout: 20000, polling: 100 });
+    await p.waitForFunction(() => window.__dashSeen, null, { timeout: 20000, polling: 100 });
+    await p.waitForFunction(() => BST.dash < 0, null, { timeout: 20000, polling: 100 });
     await p.evaluate(() => { rig.position.y = 2; PL.vy = 0; KEYS[' '] = true; });
     await p.waitForFunction(() => BST.hover && THR.grp.visible, null, { timeout: 10000, polling: 100 });
     await p.evaluate(() => { KEYS[' '] = false; AWK.g = AWK.max; });
