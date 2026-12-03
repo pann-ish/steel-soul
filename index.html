@@ -4621,6 +4621,39 @@ function iconUltUI(){ document.querySelectorAll('#ubtns button').forEach(b=>{ co
   if(b.dataset.ik===key) return; b.dataset.ik=key; b.style.setProperty('background-image',`url(assets/icons/${CUR}-u${i}.jpg)`,'important');
   const nm=(mv.name||'').replace(/^(极必杀|奥义|奥义必杀)·/,''); b.innerHTML=`<span class="icLab">${tr(nm.length>5?nm.slice(0,5):nm)}<small>${i?tr('奥义')+' I':tr('极必杀')+' U'}</small></span>`; }); }
 (function ultIconLoop(){ requestAnimationFrame(ultIconLoop); if(APP.state==='game') try{ iconUltUI(); }catch(e){} })();
+// ================= v2.9.3: 小兵和机体一样高但看起来弱，Boss 更大更强 =================
+// 小兵：放大到和机体差不多高（约 6 米），但设计成量产杂兵——灰暗掉漆的装甲、驼背、小头、暗淡单眼、生锈；
+// Boss：放大到约 1.6 倍机体高度，加上发光尖刺肩甲、胸口能量核心、地面红色光环和不停冒出的暗色气焰。
+const ENEMY_H={g:6.1,r:5.7,h:6.7,s:6.4,b:5.5}, BOSS_H=10.5;
+function enemyHeight(e){ const bb=new THREE.Box3().setFromObject(e.g); return bb.max.y-bb.min.y; }
+function weakLook(e){ const m=e.mats; if(!m) return; try{
+  [m.body,m.acc,m.dark].forEach(x=>{ if(!x) return; x.color.lerp(new THREE.Color(0x46463e),.7); x.metalness=Math.min(x.metalness,.35); x.roughness=.92; });
+  if(m.eye){ m.eye.emissiveIntensity=.7; }
+  if(e.head) e.head.scale.multiplyScalar(.8); if(e.torso) e.torso.rotation.x=.22;
+  const rust=new THREE.MeshStandardMaterial({color:0x6a3a1a,roughness:1,metalness:.1});
+  for(let i=0;i<5;i++){ const pt=new THREE.Mesh(new THREE.PlaneGeometry(.18+Math.random()*.2,.12+Math.random()*.2),rust); pt.position.set((Math.random()-.5)*.8,(Math.random()-.4)*.9,.46); pt.rotation.z=Math.random()*3; (e.torso||e.body).add(pt); }
+  const pipe=new THREE.MeshStandardMaterial({color:0x2a2a26,roughness:.8}); [-1,1].forEach(sd=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.9,8),pipe); c.position.set(sd*.3,-.1,-.45); c.rotation.z=sd*.4; (e.torso||e.body).add(c); });
+}catch(err){} }
+function strongLook(e){ try{ const col=e.void?0xb020ff:e.hero?0xff2a3a:0xd040ff;
+  const glowM=new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:2.4,toneMapped:false});
+  const gold=new THREE.MeshStandardMaterial({color:0xc9971a,metalness:.95,roughness:.22,emissive:0x2a1800});
+  const t=e.torso||e.body; if(t&&!e.hero&&!e.void){ [-1,1].forEach(sd=>{ for(let i=0;i<3;i++){ const sp=new THREE.Mesh(new THREE.ConeGeometry(.09,.7-i*.12,8),i?gold:glowM); sp.position.set(sd*(.72+i*.1),.78+i*.08,-.1+i*.12); sp.rotation.z=sd*(-.9+i*.2); t.add(sp); } });
+    const core=new THREE.Mesh(new THREE.OctahedronGeometry(.2),glowM); core.position.set(0,.1,.5); t.add(core); e.bossCore=core; }
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1,1.25,48),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  ring.rotation.x=-Math.PI/2; ring.position.y=.08; e.g.add(ring); e.bossRing=ring;
+  const l=new THREE.PointLight(col,2.2,16,2); l.position.y=3; e.g.add(l); e.bossLight=l; e.bossCol=col;
+  if(e.mats&&e.mats.eye) e.mats.eye.emissiveIntensity=4;
+}catch(err){} }
+{ const _se=spawnEnemy; spawnEnemy=function(boss,type){ const e=_se.apply(this,arguments); try{
+    if(!e.hero&&e.heroKey) e.hero=true;
+    const want=boss?(e.void?BOSS_H*1.25:BOSS_H):(ENEMY_H[e.etype]||6); const s0=e.body.scale.clone(); e.body.scale.setScalar(e.bsc||1); const h=enemyHeight(e); e.body.scale.copy(s0);   // 按完整大小量身高（出场动画时 body 还很小）
+    const k=Math.max(.6,Math.min(3.5,want/Math.max(.5,h))); e.g.scale.setScalar(k); e.hitY*=k; e.r*=Math.sqrt(k)*(boss?1:1.1); e.range*=k*.8; e.gScale=k;
+    if(boss) strongLook(e); else weakLook(e);
+  }catch(err){ console.warn('enemy size',err); } return e; }; }
+(function bossFx(){ requestAnimationFrame(bossFx); if(MODE!=='level') return; const t=performance.now()/1000;
+  LV.enemies.forEach(e=>{ if(!e.boss||e.dead||!e.bossRing) return; const k=1+Math.sin(t*3)*.12; e.bossRing.scale.set(e.r*1.4*k/e.gScale,e.r*1.4*k/e.gScale,1); e.bossRing.material.opacity=.45+Math.sin(t*5)*.2;
+    if(e.bossCore) e.bossCore.rotation.y=t*3; if(e.bossLight) e.bossLight.intensity=1.8+Math.sin(t*6)*.8;
+    if(Math.random()<.5) emitGas(new THREE.Vector3(e.x+(Math.random()-.5)*e.r*2,.4+Math.random()*e.hitY,e.z+(Math.random()-.5)*e.r*2),new THREE.Vector3(0,1,0),0x1a0a22); }); })();
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
