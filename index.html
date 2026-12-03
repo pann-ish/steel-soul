@@ -4556,7 +4556,7 @@ function posterTex(k){ if(SELPOSTER.cache[k]) return SELPOSTER.cache[k]; const H
   x.lineWidth=14; x.strokeStyle='rgba(255,255,255,.85)'; x.strokeRect(22,22,W-44,Hh-44); x.lineWidth=3; x.strokeStyle=C2; x.strokeRect(44,44,W-88,Hh-88);
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; SELPOSTER.cache[k]=t; return t; }
 (function posterLoop(){ requestAnimationFrame(posterLoop); try{
-  const on=APP.state==='select'&&MODE!=='level'; let pl=SELPOSTER.plane;
+  const on=false; let pl=SELPOSTER.plane;   // v2.9.1: 海报改放在选人卡片上，大背景不再显示
   if(!pl){ if(!on) return; pl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:posterTex(CUR),fog:false,toneMapped:false})); pl.renderOrder=-1; scene.add(pl); SELPOSTER.plane=pl; SELPOSTER.k=CUR; }
   pl.visible=on; if(!on) return;
   if(SELPOSTER.k!==CUR){ pl.material.map=posterTex(CUR); pl.material.needsUpdate=true; SELPOSTER.k=CUR; }
@@ -4564,6 +4564,32 @@ function posterTex(k){ if(SELPOSTER.cache[k]) return SELPOSTER.cache[k]; const H
   pl.position.copy(hero).addScaledVector(dir,7); pl.lookAt(camera.position);
   const dist=camera.position.distanceTo(pl.position), hh=2*dist*Math.tan(camera.fov*Math.PI/360)*1.6; pl.scale.set(Math.max(hh*camera.aspect,hh*16/9),Math.max(hh,hh*camera.aspect*9/16),1);
   }catch(e){} })();
+// ================= v2.9.1: 选人卡片海报背景 + 皮肤/大招按钮紧凑 =================
+const CARDPOSTER={};
+function cardPoster(k){ if(CARDPOSTER[k]) return CARDPOSTER[k]; const H=HEROES[k]||{}, [C1,C2]=entColors(k), W=240, Hh=300;
+  const c=document.createElement('canvas'); c.width=W; c.height=Hh; const x=c.getContext('2d');
+  const g=x.createRadialGradient(W*.5,Hh*.45,8,W*.5,Hh*.45,W*.95); g.addColorStop(0,C2); g.addColorStop(.4,C1); g.addColorStop(1,'#07060c'); x.fillStyle=g; x.fillRect(0,0,W,Hh);
+  x.save(); x.translate(W*.5,Hh*.45); for(let i=0;i<20;i++){ x.rotate(Math.PI/10); x.fillStyle=i%2?'rgba(255,255,255,.09)':'rgba(0,0,0,.12)'; x.beginPath(); x.moveTo(0,0); x.lineTo(W,-26); x.lineTo(W,26); x.fill(); } x.restore();
+  for(let yy=0;yy<Hh;yy+=8) for(let xx=(yy/8)%2*4;xx<W;xx+=8){ const d=Math.hypot(xx-W*.5,yy-Hh*.45)/(W*.7); const r=Math.max(0,1.8*(d-.3)); if(r>.15){ x.fillStyle='rgba(0,0,0,.3)'; x.beginPath(); x.arc(xx,yy,r,0,7); x.fill(); } }
+  const en=(H.en||k).toUpperCase(); x.save(); x.translate(W*.5,Hh*.5); x.rotate(-Math.PI/2); x.textAlign='center'; x.font='italic 900 '+Math.min(120,Math.floor(560/Math.max(4,en.length)))+'px Arial Black, Impact, Arial'; x.lineWidth=3; x.strokeStyle='rgba(255,255,255,.45)'; x.strokeText(en,0,36); x.restore();
+  x.lineWidth=6; x.strokeStyle='rgba(255,255,255,.75)'; x.strokeRect(5,5,W-10,Hh-10); x.lineWidth=2; x.strokeStyle=C2; x.strokeRect(13,13,W-26,Hh-26);
+  return CARDPOSTER[k]=c.toDataURL('image/jpeg',.8); }
+(function(){ const st=document.createElement('style'); st.textContent=`
+#heroSel .hc .pimg{border-radius:10px;overflow:hidden;background-size:cover;background-position:center}
+#heroSel .hc .pimg img{background:none!important}
+#heroSel .hc.lock .pimg{filter:grayscale(.7) brightness(.6)}
+#heroSel #hsUlt{gap:6px;margin:0 0 4px;flex-wrap:nowrap}
+#heroSel #hsUlt button{padding:3px 9px;font-size:11px;border-width:1px;line-height:1.1;flex-direction:row;gap:6px;max-width:none}
+#heroSel #hsUlt button small{font-size:10px}
+#heroSel .skinRow{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:5px;margin:0 0 4px;padding:0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;box-sizing:border-box}
+#heroSel .skinRow::-webkit-scrollbar{display:none}
+#heroSel .skinRow button{flex:0 0 auto;font-size:10px;padding:3px 8px;white-space:nowrap;background:rgba(0,0,0,.42)}
+#heroSel .skinRow button .dot{width:10px;height:10px}
+#heroSel .skinRow .coin{flex:0 0 auto}
+@media (min-width:700px){ #heroSel .skinRow{justify-content:center} }`; document.head.appendChild(st); })();
+function paintCardPosters(){ document.querySelectorAll('#hsCards .hc').forEach(d=>{ const k=d.dataset.k, pi=d.querySelector('.pimg'); if(k&&pi&&!pi.dataset.poster){ pi.style.backgroundImage=`url(${cardPoster(k)})`; pi.dataset.poster=1; } }); }
+{ const _oh=openHeroSel; openHeroSel=function(){ const r=_oh.apply(this,arguments); try{ paintCardPosters(); }catch(e){} return r; }; }
+new MutationObserver(()=>{ try{ paintCardPosters(); }catch(e){} }).observe(document.body,{childList:true,subtree:true});
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
