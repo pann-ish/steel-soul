@@ -4538,6 +4538,32 @@ function iconMoveUI(){ document.querySelectorAll('#abtns button[data-s]').forEac
   b.innerHTML=`<span class="icLab">${tr(short)}<small>${'JKL'[i]}</small></span>`; }); }
 { const _um=updateMoveUI; updateMoveUI=function(){ const r=_um.apply(this,arguments); try{ iconMoveUI(); }catch(e){} return r; }; }
 try{ iconMoveUI(); }catch(e){}
+// ================= v2.9: 选人画面海报背景 =================
+// 选英雄时，模型后面放一张这台机体专属的海报：本机颜色放射渐层、斜向光芒、网点、速度线、巨大英文名、竖排中文名和称号、属性徽章、海报边框。
+const SELPOSTER={cache:{},plane:null,k:null};
+function posterTex(k){ if(SELPOSTER.cache[k]) return SELPOSTER.cache[k]; const H=HEROES[k]||{}, [C1,C2]=entColors(k), W=1600, Hh=900;
+  const c=document.createElement('canvas'); c.width=W; c.height=Hh; const x=c.getContext('2d');
+  const g=x.createRadialGradient(W*.5,Hh*.55,40,W*.5,Hh*.55,W*.75); g.addColorStop(0,C2); g.addColorStop(.35,C1); g.addColorStop(1,'#07060c'); x.fillStyle=g; x.fillRect(0,0,W,Hh);
+  x.save(); x.translate(W*.5,Hh*.55); for(let i=0;i<28;i++){ x.rotate(Math.PI*2/28); x.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(0,0,0,.10)'; x.beginPath(); x.moveTo(0,0); x.lineTo(W,-60); x.lineTo(W,60); x.fill(); } x.restore();
+  for(let yy=0;yy<Hh;yy+=18) for(let xx=(yy/18)%2*9;xx<W;xx+=18){ const d=Math.hypot(xx-W*.5,yy-Hh*.55)/(W*.6); const r=Math.max(0,3.2*(d-.25)); if(r>.2){ x.fillStyle='rgba(0,0,0,.28)'; x.beginPath(); x.arc(xx,yy,r,0,7); x.fill(); } }
+  let s=k.length*977; const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  x.strokeStyle='rgba(255,255,255,.35)'; for(let i=0;i<60;i++){ x.lineWidth=1+rnd()*3; const yy=rnd()*Hh, xx=rnd()*W; x.beginPath(); x.moveTo(xx,yy); x.lineTo(xx-180-rnd()*260,yy+70+rnd()*90); x.stroke(); }
+  const en=(H.en||k).toUpperCase(); x.save(); x.translate(W*.5,Hh*.42); x.rotate(-.08); x.textAlign='center'; x.font='italic 900 300px Arial Black, Impact, Arial'; x.lineWidth=10; x.strokeStyle='rgba(255,255,255,.55)'; x.strokeText(en,0,90); x.fillStyle='rgba(0,0,0,.22)'; x.fillText(en,0,90); x.restore();
+  x.save(); x.fillStyle='rgba(0,0,0,.55)'; x.fillRect(W-210,0,210,Hh); x.fillStyle='#fff'; x.font='900 92px "PingFang SC","Microsoft YaHei",sans-serif'; x.textAlign='center';
+  [...(H.name||'')].forEach((ch,i)=>x.fillText(ch,W-105,150+i*104)); x.font='700 34px "PingFang SC","Microsoft YaHei",sans-serif'; x.fillStyle=C2; [...(H.title||'')].forEach((ch,i)=>x.fillText(ch,W-105,560+i*42)); x.restore();
+  const el=(typeof ELEM!=='undefined'&&ELEM[k])||''; if(el){ x.fillStyle=C1; x.beginPath(); x.arc(130,130,78,0,7); x.fill(); x.lineWidth=8; x.strokeStyle='#fff'; x.stroke(); x.fillStyle='#fff'; x.font='900 84px "PingFang SC","Microsoft YaHei",sans-serif'; x.textAlign='center'; x.fillText(el,130,160); }
+  x.font='italic 900 40px Arial'; x.fillStyle='rgba(255,255,255,.8)'; x.textAlign='left'; x.fillText('STEEL SOUL',60,Hh-60); x.font='700 26px Arial'; x.fillText('MOBILE ARMOR · '+en,62,Hh-26);
+  x.lineWidth=14; x.strokeStyle='rgba(255,255,255,.85)'; x.strokeRect(22,22,W-44,Hh-44); x.lineWidth=3; x.strokeStyle=C2; x.strokeRect(44,44,W-88,Hh-88);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; SELPOSTER.cache[k]=t; return t; }
+(function posterLoop(){ requestAnimationFrame(posterLoop); try{
+  const on=APP.state==='select'&&MODE!=='level'; let pl=SELPOSTER.plane;
+  if(!pl){ if(!on) return; pl=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:posterTex(CUR),fog:false,toneMapped:false})); pl.renderOrder=-1; scene.add(pl); SELPOSTER.plane=pl; SELPOSTER.k=CUR; }
+  pl.visible=on; if(!on) return;
+  if(SELPOSTER.k!==CUR){ pl.material.map=posterTex(CUR); pl.material.needsUpdate=true; SELPOSTER.k=CUR; }
+  const hero=new THREE.Vector3(0,3.2,0); rig.localToWorld(hero); const dir=hero.clone().sub(camera.position).normalize();
+  pl.position.copy(hero).addScaledVector(dir,7); pl.lookAt(camera.position);
+  const dist=camera.position.distanceTo(pl.position), hh=2*dist*Math.tan(camera.fov*Math.PI/360)*1.6; pl.scale.set(Math.max(hh*camera.aspect,hh*16/9),Math.max(hh,hh*camera.aspect*9/16),1);
+  }catch(e){} })();
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
