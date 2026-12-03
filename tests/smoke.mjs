@@ -105,6 +105,18 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     if (!ok) throw new Error('觉醒没有启动');
     await p.evaluate(() => toMenu());
   });
+  await step('赤焰魂四段徒手普攻', async () => {
+    await caption('赤焰魂普攻');
+    await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
+    await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
+    for (let i = 0; i < 4; i++) {
+      await p.evaluate(i => { BASIC.step = (i + 3) % 4; BASIC.last = clock.elapsedTime; tryBasic(); }, i);
+      const ok = await p.evaluate(i => BASIC.t >= 0 && BASIC.step === i, i);
+      if (!ok) throw new Error(`第 ${i + 1} 段普攻没有打出来`);
+      await p.waitForFunction(() => BASIC.t < 0, null, { timeout: 60000, polling: 100 });
+    }
+    await p.evaluate(() => toMenu());
+  });
   await step(`全解锁开关 = ${unlockAll}`, async () => {
     const v = await p.evaluate(() => UNLOCK_ALL);
     if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);

@@ -19,7 +19,7 @@
 | `hero-shouts.json` | 每台机体出场喊的话 | `SHOUT` |
 | `hero-home-stage.json` | 每台机体的主场场地 | `HERO_STAGE` |
 | `hero-thrusters.json` | 每台机体推进喷口的位置：身高 `h`、背包喷口离背的距离 `back`（负数=往后）、左右间距 `w` | `THRUST` |
-| `hero-faces.json` | 每台机体的高达风格脸：头盔宽高深 `w/h/d`、V 字天线长度 `finLen` 和张开角度 `finAng`、天线/额冠/面罩/下巴颜色、眼睛颜色 `eye`、`doubleFin` 双 V、`keep` 保留原头上的哪些配件（编号） | `FACES` |
+| `hero-faces.json` | 每台机体的脸型和身型：`type` 脸型（主角 / 独角 / 重装 / 单眼 / 护目镜 / 狼 / 屏幕 / 狙击）、头盔宽高深 `w/h/d`、天线样式 `crest` 和长度角度 `finLen/finAng`、眼睛样式 `eyes`、嘴部 `mouth`、眼睛颜色 `eye`、头大小 `headMul`、肩甲大小 `padMul`、`keep` 保留原头上的哪些配件 | `FACES` |
 | `elements.json` / `element-colors.json` | 每台机体的属性，以及属性对应的颜色 | `ELEM` / `ELEMCOL` |
 | `entrance-info.json` | 出场动画的说明文字 | `ENT_INFO` |
 | `loading-tips.json` | 载入画面的小技巧 | `LOAD_TIPS` |

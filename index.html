@@ -4473,38 +4473,61 @@ function fcEye(w,h,mat,parent,side){ const s=new THREE.Shape(); // 斜长的机�
   const m=add(new THREE.Mesh(new THREE.ShapeGeometry(s),mat),parent); m.scale.x=side; return m; }
 function gundamFace(hd,k,mats){ if(!hd||hd.userData.gface) return; const F=FACES[k]; if(!F) return; hd.userData.gface=1;
   hd.children.forEach((o,i)=>{ if(!F.keep.includes(i)) o.visible=false; });          // 隐藏原来的头，只留特色配件
-  const W=F.w, H=F.h, D=F.d, g=G(hd,0,F.y,0); g.name='gface';
-  const main=mats.main, dark=GD_D, eye=fcEyeMat(F.eye), mask=fcMat(F.mask), chin=fcMat(F.chin), crest=fcMat(F.crest), fin=fcMat(F.fin);
-  // 头盔：顶盖 + 后脑 + 压在眼睛上方的前额帽檐
-  B(W*.9,H*.36,D*.9,main,g,0,H*.31,-D*.03,0,0,0,.07);
-  B(W*.86,H*.7,D*.55,main,g,0,-H*.03,-D*.2,0,0,0,.07);
-  B(W*.88,H*.13,D*.3,main,g,0,H*.16,D*.34,-.5,0,0,.04);
-  // 护颊：往前、往内斜，把脸框起来
-  [-1,1].forEach(s=>B(W*.19,H*.6,D*.72,main,g,s*W*.41,-H*.08,D*.06,0,s*.3,0,.05));
-  // 耳侧感应器
-  if(!F.noEars) [-1,1].forEach(s=>{ C(H*.16,H*.16,W*.09,dark,g,s*W*.53,H*.02,-D*.04,0,0,Math.PI/2,20); C(H*.085,H*.085,W*.1,eye,g,s*W*.54,H*.02,-D*.04,0,0,Math.PI/2,16); });
-  // 窄眼槽 + 一对斜长发光眼 + 泪线
-  B(W*.6,H*.15,D*.1,dark,g,0,H*.05,D*.42,0,0,0,.015);
-  [-1,1].forEach(s=>{ const e=fcEye(W*.22,H*.085,eye,g,s); e.position.set(s*W*.145,H*.055,D*.475);
-    B(W*.012,H*.08,.02,dark,g,s*W*.1,-H*.06,D*.49,0,0,s*-.3,.004); });
-  // 面罩 + 中线 + 散热口
-  B(W*.36,H*.24,D*.13,mask,g,0,-H*.2,D*.43,.12,0,0,.03);
-  B(W*.025,H*.2,D*.14,mask,g,0,-H*.19,D*.45,.12,0,0,.008);
-  [-1,1].forEach(s=>{ for(let i=0;i<2;i++) B(W*.1,H*.022,.02,dark,g,s*W*.09,-H*(.15+i*.06),D*.505-i*.008,.12,0,0,.004); });
-  // 下巴
-  B(W*.2,H*.09,D*.15,chin,g,0,-H*.355,D*.41,.15,0,0,.02);
-  // 太阳穴机炮
-  [-1,1].forEach(s=>{ C(.026,.026,.1,dark,g,s*W*.31,H*.13,D*.44,Math.PI/2,0,0,10); });
-  // 额冠 + 宝石
-  B(W*.2,H*.17,D*.13,crest,g,0,H*.27,D*.47,-.2,0,0,.02);
-  const jw=add(new THREE.Mesh(new THREE.OctahedronGeometry(W*.045),eye),g,0,H*.28,D*.545); jw.scale.set(1,1.3,.6);
-  // V 字天线（可选双 V）
+  const W=F.w, H=F.h, D=F.d, g=G(hd,0,F.y,0); g.name='gface'; g.userData.face=F.type;
+  const main=mats.main, dark=GD_D, eye=fcEyeMat(F.eye), mask=FC_MAT.white, red=GD_R, fin=fcMat(F.fin), jewel=fcMat(F.jewel);
+  const sph=(r,m,x,y,z,sx,sy,sz)=>{ const o=S(r,m,g,x,y,z); o.scale.set(sx,sy,sz); return o; };
+  // ---- 头盔外形 ----
+  if(F.type==='mono'){ sph(W*.52,main,0,H*.06,-D*.02,1,.95,1.05); B(W*1.02,H*.16,D*.86,main,g,0,-H*.22,0,0,0,0,.05); }
+  else if(F.type==='heavy'){ B(W,H*.5,D*.92,main,g,0,H*.2,-D*.02,0,0,0,.08); B(W*1.08,H*.5,D*.8,main,g,0,-H*.17,-D*.03,0,0,0,.08); B(W*1.12,H*.12,D*.3,main,g,0,H*.12,D*.36,-.25,0,0,.04); }
+  else if(F.type==='screen'){ sph(W*.5,main,0,H*.1,-D*.05,1,.95,1.05); B(W*.86,H*.5,D*.55,main,g,0,-H*.12,-D*.15,0,0,0,.08); }
+  else { sph(W*.5,main,0,H*.14,-D*.06,1,.78,1.1); B(W*.88,H*.66,D*.58,main,g,0,-H*.04,-D*.18,0,0,0,.08);
+    B(W*.86,H*.12,D*.3,main,g,0,H*.16,D*.34,-.5,0,0,.04); }                            // 圆润头盔 + 后脑 + 压在眼上的帽檐
+  // ---- 护颊 / 耳侧 ----
+  if(F.type!=='mono'&&F.type!=='screen') [-1,1].forEach(s=>B(W*.19,H*.6,D*(F.type==='heavy'?.82:.7),main,g,s*W*(F.type==='heavy'?.47:.41),-H*.08,D*.06,0,s*.3,0,.05));
+  if(!F.noEars) [-1,1].forEach(s=>{ C(H*.15,H*.15,W*.09,dark,g,s*W*.53,H*.02,-D*.06,0,0,Math.PI/2,20); C(H*.08,H*.08,W*.1,jewel,g,s*W*.54,H*.02,-D*.06,0,0,Math.PI/2,16); });
+  // ---- 眼睛 ----
+  if(F.eyes==='twin'||F.eyes==='slit'){ const sl=F.eyes==='slit'; B(W*.6,H*(sl?.1:.15),D*.1,dark,g,0,H*.05,D*.42,0,0,0,.015);
+    [-1,1].forEach(s=>{ const e=fcEye(W*(sl?.24:.22),H*(sl?.05:.085),eye,g,s); e.position.set(s*W*.145,H*.055,D*.475); if(!sl) B(W*.012,H*.08,.02,dark,g,s*W*.1,-H*.06,D*.49,0,0,s*-.3,.004); }); }
+  if(F.eyes==='visor'){ B(W*.84,H*.12,D*.1,dark,g,0,H*.04,D*.44,0,0,0,.02); B(W*.74,H*.045,D*.05,eye,g,0,H*.045,D*.49,0,0,0,.01); }
+  if(F.eyes==='goggle'){ const gg=B(W*.86,H*.17,D*.16,eye,g,0,H*.06,D*.42,-.1,0,0,.04); gg.material=new THREE.MeshPhysicalMaterial({color:0x103040,emissive:parseInt(F.eye.slice(1),16),emissiveIntensity:.55,metalness:.2,roughness:.1,clearcoat:1,transparent:true,opacity:.92}); }
+  if(F.eyes==='mono'){ B(W*.8,H*.17,D*.14,dark,g,0,H*.06,D*.4,0,0,0,.03);   // 横向眼槽里一颗会左右扫视的大单眼
+    const m1=S(H*.095,eye,g,0,H*.06,D*.48); m1.scale.set(1,1,.6); const halo=new THREE.Mesh(new THREE.RingGeometry(H*.1,H*.15,24),addm(parseInt(F.eye.slice(1),16),{opacity:.55})); halo.position.z=.01; m1.add(halo); FC_MONO.push({m:m1,r:W*.27}); }
+  if(F.eyes==='smile'){ const sc=B(W*.8,H*.42,D*.12,new THREE.MeshPhysicalMaterial({color:0x2a0a24,metalness:.2,roughness:.1,clearcoat:1}),g,0,-H*.02,D*.42,0,0,0,.06);
+    [-1,1].forEach(s=>{ const t=new THREE.Mesh(new THREE.TorusGeometry(W*.07,W*.016,6,16,Math.PI),eye); t.position.set(s*W*.16,H*.03,D*.49); g.add(t); });
+    const sm=new THREE.Mesh(new THREE.TorusGeometry(W*.1,W*.014,6,16,Math.PI),eye); sm.rotation.z=Math.PI; sm.position.set(0,-H*.1,D*.49); g.add(sm); }
+  if(F.eyes==='scope'){ B(W*.6,H*.13,D*.1,dark,g,0,H*.05,D*.42,0,0,0,.015); const e=fcEye(W*.2,H*.06,eye,g,-1); e.position.set(-W*.15,H*.055,D*.475);
+    const sp=C(H*.14,H*.12,D*.34,dark,g,W*.16,H*.07,D*.52,Math.PI/2,0,0,20); C(H*.11,H*.11,D*.02,eye,g,W*.16,H*.07,D*.7,Math.PI/2,0,0,20);
+    C(H*.16,H*.16,D*.05,main,g,W*.16,H*.07,D*.38,Math.PI/2,0,0,20); }
+  // ---- 嘴 / 下巴 ----
+  if(F.mouth==='vents'||F.mouth==='pointed'){ const pt=F.mouth==='pointed';
+    B(W*(pt?.3:.36),H*.24,D*.13,mask,g,0,-H*.2,D*.43,.12,0,0,.03); B(W*.025,H*.2,D*.14,mask,g,0,-H*.19,D*.45,.12,0,0,.008);
+    [-1,1].forEach(s=>{ for(let i=0;i<2;i++) B(W*(pt?.08:.1),H*.022,.02,dark,g,s*W*.09,-H*(.15+i*.06),D*.505-i*.008,.12,0,0,.004); });
+    if(pt){ const c=new THREE.Mesh(new THREE.ConeGeometry(W*.1,H*.16,4),red); c.rotation.set(Math.PI,Math.PI/4,0); c.position.set(0,-H*.38,D*.42); g.add(c); }
+    else B(W*.2,H*.09,D*.15,red,g,0,-H*.355,D*.41,.15,0,0,.02); }
+  if(F.mouth==='jaw'){ B(W*.62,H*.3,D*.22,mask,g,0,-H*.22,D*.38,.08,0,0,.04); for(let i=0;i<4;i++) B(W*.5,H*.02,.02,dark,g,0,-H*(.12+i*.06),D*.5,.08,0,0,.004); B(W*.36,H*.1,D*.2,red,g,0,-H*.4,D*.38,.1,0,0,.02); }
+  if(F.mouth==='pipes'){ B(W*.28,H*.2,D*.18,dark,g,0,-H*.22,D*.42,.15,0,0,.04); for(let i=0;i<3;i++) B(W*.2,H*.02,.02,GD_R,g,0,-H*(.16+i*.05),D*.52,.15,0,0,.004);
+    [-1,1].forEach(s=>{ C(W*.035,W*.035,W*.42,dark,g,s*W*.26,-H*.2,D*.26,0,s*.7,Math.PI/2+s*.35,10); }); }
+  if(F.mouth==='snout'){ B(W*.4,H*.24,D*.42,mask,g,0,-H*.16,D*.55,.05,0,0,.05); B(W*.16,H*.09,D*.1,dark,g,0,-H*.08,D*.77,0,0,0,.02);
+    [-1,1].forEach(s=>{ const f=new THREE.Mesh(new THREE.ConeGeometry(W*.03,H*.12,4),mask); f.rotation.x=Math.PI; f.position.set(s*W*.12,-H*.33,D*.72); g.add(f); }); B(W*.36,H*.06,D*.36,red,g,0,-H*.3,D*.52,0,0,0,.02); }
+  // ---- 额冠 / 天线 ----
   const L=W*F.finLen, a=F.finAng, base=new THREE.Vector3(0,H*.32,D*.5);
-  [-1,1].forEach(s=>{ const b=fcBlade(L,W*.1,fin,g); b.position.copy(base).add(new THREE.Vector3(s*W*.05,0,0)); b.rotation.z=-s*a;
-    if(F.doubleFin){ const b2=fcBlade(L*.62,W*.08,fin,g); b2.position.copy(base).add(new THREE.Vector3(s*W*.09,-H*.02,-.03)); b2.rotation.z=-s*(a+.45); } });
+  if(F.crest!=='none'&&F.crest!=='bulb'&&F.type!=='mono'){ B(W*.2,H*.17,D*.13,jewel===GD_D?red:red,g,0,H*.27,D*.47,-.2,0,0,.02); const jw=add(new THREE.Mesh(new THREE.OctahedronGeometry(W*.045),eye),g,0,H*.28,D*.545); jw.scale.set(1,1.3,.6); }
+  if(F.crest==='v'||F.crest==='double') [-1,1].forEach(s=>{ const b=fcBlade(L,W*.1,fin,g); b.position.copy(base).add(new THREE.Vector3(s*W*.05,0,0)); b.rotation.z=-s*a;
+    if(F.crest==='double'){ const b2=fcBlade(L*.62,W*.08,fin,g); b2.position.copy(base).add(new THREE.Vector3(s*W*.09,-H*.02,-.03)); b2.rotation.z=-s*(a+.45); } });
+  if(F.crest==='horn'){ const b=fcBlade(L,W*.14,fin,g); b.position.copy(base); b.rotation.x=-.18; [-1,1].forEach(s=>{ const sb=fcBlade(L*.3,W*.06,fin,g); sb.position.copy(base).add(new THREE.Vector3(s*W*.08,-H*.02,0)); sb.rotation.z=-s*.9; }); }
+  if(F.crest==='stub') [-1,1].forEach(s=>{ const b=fcBlade(L,W*.14,fin,g); b.position.set(s*W*.36,H*.36,D*.2); b.rotation.z=-s*a; });
+  if(F.crest==='blade'){ const b=fcBlade(L,W*.12,fin,g); b.position.set(0,H*.44,D*.16); b.rotation.x=-.5; }
+  if(F.crest==='zigzag') [-1,1].forEach(s=>{ const z=G(g,s*W*.06,H*.33,D*.48); z.rotation.z=-s*a; [[0,0,.0],[1,.36,.5],[2,.62,-.5]].forEach(([i,y,r])=>{ const b=fcBlade(L*.42,W*.09,fin,z); b.position.set(i===1?W*.05*s*0:0,L*y,0); b.rotation.z=r*s; }); });
+  if(F.crest==='bulb') [-1,1].forEach(s=>{ const st=C(.02,.02,L*.6,dark,g,s*W*.2,H*.42,0,0,0,-s*a); const bl=S(W*.06,eye,g,s*(W*.2+Math.sin(a)*L*.3),H*.42+Math.cos(a)*L*.3,0); });
+  // 太阳穴机炮
+  if(F.type!=='screen') [-1,1].forEach(s=>C(.026,.026,.1,dark,g,s*W*.31,H*.13,D*.44,Math.PI/2,0,0,10));
   return g; }
-function fcApplyHero(h,k){ try{ if(h&&h.head) gundamFace(h.head,k,h.m); }catch(e){ console.warn('face',k,e); } }
-try{ gundamFace(head,'blaze',M); }catch(e){ console.warn('face blaze',e); }
+const FC_MONO=[];   // 单眼左右扫视
+(function monoScan(){ requestAnimationFrame(monoScan); const t=performance.now()/1000; FC_MONO.forEach((o,i)=>{ o.m.position.x=Math.sin(t*1.6+i)*o.r*(Math.sin(t*.7+i)>-.2?1:.15); }); })();
+function fcBody(h,k){ const F=FACES[k]; if(!F||!h||h._fcBody) return; h._fcBody=1;   // 身型：小头、宽肩（参考真实比例的高达）
+  if(h.head) h.head.scale.multiplyScalar(F.headMul||1); (h.arms||[]).forEach(a=>{ if(a.pad) a.pad.scale.multiplyScalar(F.padMul||1); }); }
+function fcApplyHero(h,k){ try{ if(h&&h.head){ gundamFace(h.head,k,h.m); fcBody(h,k); } }catch(e){ console.warn('face',k,e); } }
+try{ gundamFace(head,'blaze',M); head.scale.multiplyScalar(FACES.blaze.headMul||1); }catch(e){ console.warn('face blaze',e); }
 GD_KEYS.forEach(k=>{ const H=HEROES[k]; if(H&&H.h) fcApplyHero(H.h,k); });
 try{ Object.keys(PARTNER_INST).forEach(k=>fcApplyHero(PARTNER_INST[k],k)); }catch(e){}
 { const _fb=buildHero; buildHero=function(cfg,parent){ const h=_fb(cfg,parent); const k=keyOfCfg(cfg); if(k) fcApplyHero(h,k); return h; }; }
@@ -4866,6 +4889,48 @@ const UNIQ={
 };
 Object.keys(BASIC_SET).forEach(k=>BASIC_SET[k].forEach((S,i)=>{ const f=S.fx; S.fx=function(p,c){ f.call(this,p,c);
   try{ if(BASIC.reach<14&&S.area!=='ring'){ beamLine(handOf(i%2?0:1),p,BASIC_COL[k]||0xffffff,.1+(i>=2?.06:0),.14); } UNIQ[k]&&UNIQ[k](i,p); }catch(e){} }; }));
+// ================= v2.9: 赤焰魂徒手重拳（四段普攻重做） =================
+// 每一拳都有「蓄力 → 爆发 → 顿帧」：先收拳扭腰下沉，再猛地打出；打中瞬间画面停顿、镜头震动，
+// 爆出空气冲击环和放射气流线，火焰拳影冲出去。第 3 段双拳砸地裂地，第 4 段「炎拳」巨型火焰拳。
+function bzPhase(T,h,wind){ const wT=h*wind; if(T<wT) return [ease(T/wT),0]; if(T<h) return [1,Math.pow((T-wT)/(h-wT),.45)]; return [1,1]; }
+function bzPose(P,T,S,q,windup,strike){ const [w,s]=bzPhase(T,S.h,S.wind||.6);
+  if(T<S.h){ for(const k in windup) L(P,k,windup[k],w*(1-s)); for(const k in strike) L(P,k,strike[k],s); }
+  else for(const k in strike) L(P,k,strike[k],q); }
+function bzMat(c,o){ return addm(c,Object.assign({opacity:.9},o||{})); }
+function bzShock(p,lvl){ const fw=rigDir(0,0,1);
+  hitStop=Math.max(hitStop,[.06,.08,.1,.14][lvl]); camKick=Math.max(camKick,[1,1.3,2,2.8][lvl]);
+  [[0xffffff,.55,.07],[0xff8a3a,.8,.11]].forEach(([c,r,tb],i)=>{ const m=new THREE.Mesh(new THREE.TorusGeometry(r,tb,8,44),bzMat(c,{opacity:.95})); m.position.copy(p).addScaledVector(fw,.2*i); m.quaternion.copy(rig.quaternion); fxFade(m,.2+lvl*.05+i*.06,2.6+lvl*1.2); });
+  const n=10+lvl*4; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2, d=new THREE.Vector3(Math.cos(a),Math.sin(a),0).applyQuaternion(rig.quaternion);
+    const s=new THREE.Mesh(new THREE.PlaneGeometry(.06+lvl*.02,.9+lvl*.35),bzMat(i%2?0xffe0a0:0xffffff,{opacity:.85,side:THREE.DoubleSide})); s.position.copy(p).addScaledVector(d,.7); s.quaternion.copy(rig.quaternion); s.rotateZ(a-Math.PI/2); fxFly(s,d,10+lvl*3,.16+lvl*.03); }
+  const flash=new THREE.Mesh(new THREE.SphereGeometry(.55+lvl*.2,16,12),bzMat(0xfff2c0,{opacity:.95})); flash.position.copy(p); fxFade(flash,.12,1.8);
+  emit(p,fw.clone().setY(.3),16+lvl*8,.3+lvl*.06,0xffb040); emit(p,fw,8+lvl*4,.45,0xffffff);
+  if(lvl>=1) emitGas(p.clone(),fw.clone().setY(.4),0xff6a1a);
+  if(AC){ SFX.boom(.65+lvl*.4); if(HSFX.punch) HSFX.punch(1+lvl*.25); } }
+function bzFistShot(from,to,scale,col,dur){ const m=new THREE.Mesh(new THREE.SphereGeometry(.55*scale,16,12),bzMat(col,{opacity:.9})); m.scale.set(1,.85,1.5);
+  m.position.copy(from); m.lookAt(to); travel(m,from,to,dur,0,col);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.32*scale,12,10),bzMat(0xfff2c0,{opacity:.95})); travel(core,from.clone(),to.clone(),dur,0,0); }
+function bzCrater(c,r){ const g=new THREE.Vector3(c.x,.05,c.z); groundRing(g,0xff8a3a,1,r,.6); groundRing(g,0xffffff,.6,r*.6,.4);
+  for(let i=0;i<9;i++){ const a=i/9*Math.PI*2+Math.random()*.4, L0=r*(.45+Math.random()*.35);
+    const k=new THREE.Mesh(new THREE.PlaneGeometry(.22,L0),new THREE.MeshBasicMaterial({color:0x1a0e08,transparent:true,opacity:.8,depthWrite:false}));
+    k.rotation.x=-Math.PI/2; k.rotation.z=a; k.position.set(g.x+Math.sin(a)*L0*.5,.06,g.z+Math.cos(a)*L0*.5); fxFade(k,1.4,0); }
+  emitDebris(new THREE.Vector3(c.x,.4,c.z),26,.34); for(let i=0;i<8;i++) emitGas(new THREE.Vector3(c.x+(Math.random()-.5)*r*.6,.3,c.z+(Math.random()-.5)*r*.6),new THREE.Vector3(0,1,0),0x8a6a50); }
+function bzCharge(T,h,lvl){ if(T<h*.85&&Math.random()<.5+lvl*.15){ const hp=handOf(1); emit(hp,new THREE.Vector3((Math.random()-.5),.4,(Math.random()-.5)),1+lvl,.1,lvl>=3?0xffd070:0xff6a1a); if(lvl>=3&&Math.random()<.3) groundRing(rigW(0,0,0),0xff6a1a,.4,3,.35); } }
+BASIC_SET.blaze=[
+  {d:.5,h:.24,wind:.62,lg:1,area:'one',dmg:55,
+   pose(P,q,T){ bzCharge(T,this.h,0); bzPose(P,T,this,q,{rUp:.5,rEl:-1.9,rShZ:.35,waistY:.7,crouch:.22,lean:-.08,lUp:-1.0,lEl:-1.5},{rUp:-1.62,rEl:-.02,rShZ:.05,waistY:-.75,crouch:.12,lean:.38,lUp:.3,lEl:-1.2}); },
+   fx(p){ bzShock(p,0); bzFistShot(handOf(1),p,1,0xff7a2a,.07); }},
+  {d:.55,h:.26,wind:.6,lg:.85,area:'one',dmg:65,jump:.9,
+   pose(P,q,T){ bzCharge(T,this.h,1); bzPose(P,T,this,q,{lUp:.6,lEl:-2.0,lShZ:-.3,waistY:-.7,crouch:.4,lean:.1,rUp:-.9,rEl:-1.6},{lUp:-2.75,lEl:-.35,lShZ:-.1,waistY:.65,crouch:0,lean:-.15,rUp:.3,rEl:-1.3}); },
+   fx(p){ bzShock(p,1); bzFistShot(handOf(0),p,1.2,0xff8a3a,.07); kickSlide&&kickSlide(4); }},
+  {d:.75,h:.4,wind:.68,lg:.35,area:'ring',dmg:105,jump:1.8,
+   pose(P,q,T){ bzCharge(T,this.h,2); bzPose(P,T,this,q,{rUp:-3.05,lUp:-3.05,rEl:-.55,lEl:-.55,rShZ:.25,lShZ:-.25,crouch:0,lean:-.2,headX:-.15},{rUp:-.85,lUp:-.85,rEl:-.15,lEl:-.15,rShZ:.1,lShZ:-.1,crouch:.6,lean:.55,headX:.15}); },
+   fx(p,c){ const g=rigW(0,0,2.2); bzShock(new THREE.Vector3(g.x,1.2,g.z),2); bzCrater(g,7); if(AC) SFX.boom(1.4); }},
+  {d:.9,h:.48,wind:.72,lg:1.1,area:'line',dmg:170,shout:'炎拳！',
+   pose(P,q,T){ bzCharge(T,this.h,3); bzPose(P,T,this,q,{rUp:.7,rEl:-2.1,rShZ:.45,waistY:.95,crouch:.45,lean:-.12,lUp:-1.3,lEl:-1.2,lShZ:-.4},{rUp:-1.6,rEl:0,rShZ:0,waistY:-.95,crouch:.28,lean:.5,lUp:.45,lEl:-1.4,lShZ:-.2}); },
+   fx(p,c){ bzShock(p,3); const fw=rigDir(0,0,1), from=handOf(1), far=rigW(0,p.y,0).addScaledVector(fw,16);
+     bzFistShot(from,far,2.6,0xff5a10,.22); setTimeout(()=>{ if(APP.state==='game') bzFistShot(from,far,1.8,0xffb040,.2); },40);
+     for(let i=1;i<=4;i++) setTimeout(()=>{ if(APP.state!=='game') return; const q=rigW(0,0,0).addScaledVector(fw,2+i*3); groundRing(q,0xff7a2a,.5,3.2,.35); emitGas(q.clone().setY(1),fw,0xff5a10); },i*45);
+     impactFrame(entColors('blaze')[0],'炎拳！'); slowMo(.3); megaBoom(p,0xff6a1a,.55); }}];
 /* homing dash: close the gap to the locked enemy (Gundam boost-step), with afterimage streaks */
 const _tryBasic=tryBasic; tryBasic=function(){ const t0=BASIC.t; _tryBasic(); if(BASIC.t===0&&BASIC.S&&MODE==='level'&&LV.target){
   const S=BASIC.S; BASIC.lunge=Math.max(0,Math.min(8.5,TGT-2.2))*Math.max(S.lg,S.area==='ring'?0:.6);
