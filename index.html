@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="钢魂烈斗 STEEL SOUL：原创热血机甲 3D 网页游戏。8 台属性机体（含 2 台隐藏角色）、必杀技、合体技、6 种属性关卡与专属配乐、Boss 战与机器人模型收藏，可安装成 App 离线游玩。">
+<meta name="description" content="钢魂烈斗 STEEL SOUL：原创热血机甲 3D 网页游戏。8 台属性机体（含 2 台隐藏角色）、必杀技、合体技、6 种关卡与专属配乐、Boss 战与机器人模型收藏，可安装成 App 离线游玩。">
 <meta name="keywords" content="钢魂烈斗,STEEL SOUL,机甲,3D,网页游戏,超级机器人,机器人收藏">
 <meta property="og:title" content="钢魂烈斗 STEEL SOUL · 原创热血机甲">
-<meta property="og:description" content="8 台属性机体、必杀技、合体技、属性关卡、Boss 战与模型收藏。">
+<meta property="og:description" content="8 台属性机体、必杀技、合体技、多种关卡、Boss 战与模型收藏。">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0808">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -214,7 +214,7 @@
 <div id="menu" class="scr">
   <h2>钢魂烈斗</h2>
   <div class="who" id="menuWho">当前机体：赤焰魂 BLAZE-01</div>
-  <button class="mbtn" data-go="campaign"><i>🏁</i><span>闯关模式<small>7 章主线 + 终章 + 2 章番外 · 剧情、多波敌军与 Boss</small></span></button>
+  <button class="mbtn" data-go="campaign"><i>🏁</i><span>闯关模式<small>7 章主线 + 终章 + 2 章番外 + 第二部 6 章 · 剧情、多波敌军与 Boss</small></span></button>
   <button class="mbtn" data-go="single"><i>🥊</i><span>单人模式 · 训练场<small>自由移动，对着训练机器人练招、赚币</small></span></button>
   <button class="mbtn" data-go="rewards"><i>🏆</i><span>奖励模式<small>成就、战绩与解锁涂装</small></span></button>
   <button class="mbtn" data-go="settings"><i>⚙️</i><span>设置<small>画质、视角、音效</small></span></button>
@@ -242,7 +242,7 @@
 <div id="helpPanel" class="panel"><h3>📖 玩法说明 <button class="x" data-close="helpPanel">✕</button></h3>
   <div style="font-size:14px;line-height:1.8">
   <b>单人模式</b>：自由练习，点底部“⚔️ 招式”选择要放的招，训练机器人会显示伤害。<br>
-  <b>闪避反击</b>：Boss 战中，Boss 发动重击时会出现缩小的光圈，光圈缩到最小时按「⚡闪避」(Q)，会判定 PERFECT / GREAT / GOOD，接着点攻击就能雷光反击！<br><b>闯关模式</b>：7 章主线 + 2 章番外。每章有剧情、好几波敌军（暗星兵 / 疾袭兵 / 重装兵）和 Boss，按剩余血量拿 1～3 星和币。<br><b>皮肤</b>：选英雄时可用币买 黄金 / 暗夜 / 极光 皮肤，特效颜色会跟着变；集齐收藏全套免费送黄金。<br>
+  <b>闪避反击</b>：Boss 战中，Boss 发动重击时会出现缩小的光圈，光圈缩到最小时按「⚡闪避」(Q)，会判定 PERFECT / GREAT / GOOD，接着点攻击就能雷光反击！<br><b>闯关模式</b>：7 章主线 + 终章 + 2 章番外 + 第二部 6 章。每章有剧情、好几波敌军（暗星兵 / 疾袭兵 / 重装兵）和 Boss，按剩余血量拿 1～3 星和币。<br><b>皮肤</b>：选英雄时可用币买 黄金 / 暗夜 / 极光 皮肤，特效颜色会跟着变；集齐收藏全套免费送黄金。<br>
   <b>手机操作</b>：左下摇杆移动（推到底奔跑），右下按钮放招式和跳跃。<br>
   <b>键盘操作</b>：WASD/方向键移动 · Shift 奔跑 · 空格 跳 · F 普攻 · J/K/L 三个招式。<br>
   <b>推进</b>：E 推进冲刺（地面、空中都能用），跳起后按住空格可以推进悬停；青色推进槽落地后自动回复。手机：推进按钮冲刺，按住「跳」悬停。<br>
@@ -2919,7 +2919,7 @@ const ELEMCOL=__DATA__("element-colors");
 // ---------- stages ----------
 const STAGES=__DATA__("stages");
 let STAGE='space', NOSPACE=false;
-function stageMult(k){ const st=STAGES[STAGE], e=ELEM[k]; return st.boost===e?1.3:st.weak===e?.8:1; }
+function stageMult(k){ return 1; }   // v2.9: 取消关卡属性加成 / 减成，任何机体在任何场地伤害都一样
 const skyDome=(()=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(330,40,20),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,depthWrite:false})); m.visible=false; m.renderOrder=-2; scene.add(m); return m; })();
 function skyTex(c3){ const c=document.createElement('canvas'); c.width=8; c.height=256; const x=c.getContext('2d'); const g=x.createLinearGradient(0,0,0,256);
   g.addColorStop(0,c3[0]); g.addColorStop(.55,c3[1]); g.addColorStop(1,c3[2]); x.fillStyle=g; x.fillRect(0,0,8,256); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; }
@@ -2984,8 +2984,6 @@ function fullSet(k){ return [0,1,2].every(r=>figHas(k,r)); }
 function addCoins(n){ SAVE.coins=(SAVE.coins||0)+n; statDirty=true; }
 function refreshBonuses(){ const n=figCount(); OV.enMax=300+(n>=6?50:0); COST.combo=n>=12?120:150; ROSTER.forEach(k=>{ const m=HEROES[k].moves&&HEROES[k].moves.find(x=>/^合体/.test(x.name)); if(m&&m.cost) m.cost=n>=12?120:150; }); }
 function elemDmg(dmg){ let m=stageMult(CUR); if(fullSet(CUR)) m*=1.15; if(figCount()>=18) m*=1.1; const out=Math.round(dmg*m);
-  if(m>=1.25&&dmg>=60&&clock.elapsedTime-(elemDmg.lt||0)>.9){ elemDmg.lt=clock.elapsedTime; const p=tgtWorld().add(new THREE.Vector3(0,2.6,0)); OV.pops.push({n:'效果拔群！',big:false,crit:false,life:1.1,pos:p,red:false,tag:true}); }
-  if(m<.95&&dmg>=60&&clock.elapsedTime-(elemDmg.lt||0)>.9){ elemDmg.lt=clock.elapsedTime; const p=tgtWorld().add(new THREE.Vector3(0,2.6,0)); OV.pops.push({n:'效果不佳…',big:false,crit:false,life:1.1,pos:p,red:true,tag:true}); }
   return out; }
 function auraTick(){ const sk=skinOf(CUR); if((APP.state==='game'||APP.state==='select')&&(sk.id==='gold'||sk.id==='aurora')&&Math.random()<.5){ const c=curChestW(new THREE.Vector3()).add(new THREE.Vector3((Math.random()-.5)*3,(Math.random()-.5)*4,(Math.random()-.5)*3)); emit(c,Yv,1,.05,sk.fx); }
   if(APP.state==='game'&&fullSet(CUR)&&Math.random()<.35){ const c=curChestW(new THREE.Vector3()).add(new THREE.Vector3((Math.random()-.5)*2.4,(Math.random()-.5)*3,(Math.random()-.5)*2.4)); emit(c,Yv,1,.04,0xffd23a); } }
@@ -3127,7 +3125,7 @@ function openStageSel(){ playTrack('select'); endEntrance(); hidePlate(); entBGo
     if(!stageOpen(k)){ d.style.filter='grayscale(.8) brightness(.55)'; d.onclick=()=>{ $('ssInfo').innerHTML='🔒 先解锁隐藏角色「'+HEROES[s.need].name+'」，就能获得这个场地。'; if(AC) SFX.clank(); }; cards.appendChild(d); return; }
     d.onclick=()=>{ cards.querySelectorAll('.sc').forEach(x=>x.classList.toggle('on',x===d)); applyStage(k); ssInfo(); musRequest(k); }; cards.appendChild(d); });
   ssInfo(); }
-function ssInfo(){ const m=stageMult(CUR); $('ssInfo').innerHTML=`${HEROES[CUR].name}（${ELEM[CUR]}属性）在「${STAGES[STAGE].name}」：`+(m>1?'<b style="color:#3dff7a">伤害 ×1.3 效果拔群！</b>':m<1?'<b style="color:#ff6a4a">伤害 ×0.8 效果不佳</b>':'伤害正常'); }
+function ssInfo(){ const st=STAGES[STAGE]; $('ssInfo').innerHTML=`「${st.name}」：${(st.fx||[]).join(' · ')}`; }
 $('ssBack').onclick=()=>openHeroSel(FLOW.mode);
 const _hsBackOrig=null;
 $('ssGo').onclick=()=>{ initAudio(); FLOW.stage=STAGE; setScreen(null); if(FLOW.mode==='campaign') startCampaign(); else startSingle(); playEntry(); };
@@ -3509,9 +3507,9 @@ const gridTex=(()=>{ const c=document.createElement('canvas'); c.width=c.height=
   x.strokeStyle='rgba(60,240,200,.55)'; x.shadowColor='#2ac8a8'; x.shadowBlur=10; x.lineWidth=2; for(let i=0;i<=1024;i+=64){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,1024); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(1024,i); x.stroke(); }
   for(let i=0;i<40;i++){ x.fillStyle='rgba(120,255,230,.8)'; x.fillRect(((Math.random()*16)|0)*64+2,((Math.random()*16)|0)*64+2,60,60*Math.random()*.3); }
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t; })();
-STAGES.party={name:'霓虹派对舞台',icon:'🪩',need:'junxiang',desc:'霓虹灯与重低音，每一拍都让能量狂飙。',fx:['🎵 音属性伤害 ×1.3','节拍冲击：每 4 拍 EN +15','EN 回复 ×1.8'],boost:'音',enx:1.8,hazard:'beat',
+STAGES.party={name:'霓虹派对舞台',icon:'🪩',need:'junxiang',desc:'霓虹灯与重低音，每一拍都让能量狂飙。',fx:['节拍冲击：每 4 拍 EN +15','EN 回复 ×1.8'],enx:1.8,hazard:'beat',
   sky:['#0a0018','#3a0a5a','#ff4fd8'],deck:0x3a2a4a,fog:[70,300],bg:0x14001e,key:0xffc8f4,weather:'confetti',overlay:'neon'};
-STAGES.silent={name:'无声之城',icon:'🌃',need:'yunhong',desc:'午夜城市天台，寂静让敌人变迟缓，夜雨中视野较短。',fx:['🎵 音属性伤害 ×1.3','静默领域：敌人速度 ×0.75','夜雨薄雾'],boost:'音',espd:.75,
+STAGES.silent={name:'无声之城',icon:'🌃',need:'yunhong',desc:'午夜城市天台，寂静让敌人变迟缓，夜雨中视野较短。',fx:['静默领域：敌人速度 ×0.75','夜雨薄雾'],espd:.75,
   sky:['#000206','#02121c','#0a4040'],deck:0x3a4a52,fog:[28,150],bg:0x020a10,key:0x9ff0e0,weather:'rain',overlay:'grid'};
 Object.assign(HERO_STAGE,{junxiang:'party',yunhong:'silent'});
 const stageOpen=k=>!STAGES[k].need||heroUnlocked(STAGES[k].need);
@@ -4001,9 +3999,10 @@ function voidTick(e,dt,d){ // extra behaviour for 暗皇·虚无 — returns tru
     return true; }
   if(e.state==='chase'&&e.metCd<=0&&LV.state==='fight'&&!busy()){ e.state='meteor'; e.t=0; e.met=null; banner('⚠ 虚无陨星','快离开紫色光圈！',1.4); return true; }
   return false; }
-CHAPTERS.push({id:10,stage:'shadow',req:7,name:'终章·虚无降临',boss:'void',bname:'暗皇·虚无 ZERO',bhp:2.5,waves:[[['h',2],['r',3]],[['h',3],['g',3]],[['h',4]]],
+CHAPTERS.push({id:10,stage:'shadow',req:7,name:'终章·虚无降临',boss:'void',bname:'暗皇·虚无 ZERO',bhp:2.5,waves:[[['h',2],['r',3]],[['h',3],['g',3],['b',3]],[['h',4],['s',2]],[['s',2],['b',3],['r',2]],[['h',4],['s',2]]],
   story:[['司令','暗星母舰沉没的地方……出现了一个黑洞！'],['暗皇·虚无','暗星统领？不过是我的一颗棋子。'],['暗皇·虚无','我是虚无本身。所有的光、所有的魂，都会被我吞噬。'],['{H}','那就来吧！我的魂，比你的黑暗更亮！']],
   win:'虚无被击碎了！真正的和平终于到来……钢之魂，永不熄灭！'});
+CHAPTERS.sort((a,b)=>a.id-b.id);   // v2.9: 终章排回第 10 章的位置（第二部 11～16 章在它后面）
 // ---------- loading / entering poster screen (from the poster set) ----------
 (function(){ const st=document.createElement('style'); st.textContent=`
 #loadScr{position:fixed;inset:0;z-index:200;overflow:hidden;background:radial-gradient(ellipse 70% 45% at 50% 52%,#ff5a1f 0%,#8a1a06 38%,#1a0604 72%,#07070c 100%);color:#fff;font-family:"PingFang SC","Microsoft YaHei",sans-serif;transition:opacity .45s;display:flex;flex-direction:column;align-items:center}
@@ -4080,7 +4079,7 @@ var TUT_CH={id:0,stage:'space',name:'新手教学',boss:'dark',bname:'教官机 
 ETYPE.s={name:'盾卫兵',sc:1.05,hp:900,spd:3.0,dmg:150,wind:.6,cd:2.0,r:1.15,body:0x1e3a5a,acc:0x6ad0ff,shield:true};
 ETYPE.b={name:'自爆兵',sc:.74,hp:240,spd:6.4,dmg:560,wind:1.05,cd:9,r:.9,body:0x5a1a10,acc:0xffd23a,bomb:true};
 (function(){ const add=(id,wi,t,n)=>{ const c=CHAPTERS.find(x=>x.id===id); if(c&&c.waves[wi]) c.waves[wi].push([t,n]); };
-  add(3,1,'b',2); add(4,2,'s',2); add(5,0,'b',2); add(6,1,'s',2); add(7,0,'s',2); add(7,1,'b',3); add(9,1,'s',2); add(10,1,'b',3); add(10,2,'s',2); })();
+  /* v2.9: 每章的波数和兵种已经直接写在 data/chapters.json，这里不再额外插入 */ })();
 const _v10Spawn=spawnEnemy;
 spawnEnemy=function(boss,type){ const e=_v10Spawn(boss,type); const T=ETYPE[type];
   if(!boss&&T&&T.shield){ e.shield=true; const pl=new THREE.Mesh(new THREE.BoxGeometry(1.7,2.1,.18),new THREE.MeshStandardMaterial({color:0x6ad0ff,emissive:0x2a80c0,emissiveIntensity:.6,metalness:.8,roughness:.25,transparent:true,opacity:.85}));
@@ -4524,6 +4523,19 @@ function gundamFace(hd,k,mats){ if(!hd||hd.userData.gface) return; const F=FACES
   return g; }
 const FC_MONO=[];   // 单眼左右扫视
 (function monoScan(){ requestAnimationFrame(monoScan); const t=performance.now()/1000; FC_MONO.forEach((o,i)=>{ o.m.position.x=Math.sin(t*1.6+i)*o.r*(Math.sin(t*.7+i)>-.2?1:.15); }); })();
+// ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
+(function(){ const st=document.createElement('style'); st.textContent=`
+#volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
+#volBtn.ingame{right:auto;left:max(12px,env(safe-area-inset-left));top:calc(max(12px,env(safe-area-inset-top)) + 136px)}
+#volBtn{z-index:60;width:40px;height:40px;min-width:0;max-width:40px;box-sizing:border-box;padding:0;border-radius:50%;font-size:18px;line-height:1;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.5);color:#fff;cursor:pointer}
+#volBtn.off{border-color:#ff5a4a;background:rgba(60,0,0,.6)}
+@media (max-height:500px){ #volBtn{width:36px;height:36px;font-size:16px} #volBtn.ingame{top:calc(max(8px,env(safe-area-inset-top)) + 122px)} }`; document.head.appendChild(st);
+  const b=document.createElement('button'); b.id='volBtn'; b.setAttribute('aria-label','音量开关'); document.body.appendChild(b);
+  const show=()=>{ b.textContent=muted?'🔇':'🔊'; b.classList.toggle('off',!!muted); b.classList.toggle('ingame',APP.state==='game'); };
+  try{ if(localStorage.getItem('steel_muted')==='1'){ muted=true; setVolume(); } }catch(e){}
+  b.addEventListener('pointerdown',e=>{ e.stopPropagation(); e.preventDefault(); initAudio(); muted=!muted; setVolume(); try{ localStorage.setItem('steel_muted',muted?'1':'0'); }catch(e){}
+    try{ $('bMute').textContent=muted?'🔇 静音':'🔊 音效'; syncSettings(); }catch(e){} show(); });
+  show(); setInterval(show,500); })();   // 设置里改了音效开关，这里也跟着变
 function fcBody(h,k){ const F=FACES[k]; if(!F||!h||h._fcBody) return; h._fcBody=1;   // 身型：小头、宽肩（参考真实比例的高达）
   if(h.head) h.head.scale.multiplyScalar(F.headMul||1); (h.arms||[]).forEach(a=>{ if(a.pad) a.pad.scale.multiplyScalar(F.padMul||1); }); }
 function fcApplyHero(h,k){ try{ if(h&&h.head){ gundamFace(h.head,k,h.m); fcBody(h,k); } }catch(e){ console.warn('face',k,e); } }
