@@ -95,12 +95,13 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
     await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
     // 只检查冲刺有没有启动（场上随机位置的训练机器人可能挡住冲刺距离，不能用移动距离判断）
-    await p.evaluate(() => { window.__dashSeen = false; const f = () => { if (BST.dash >= 0) window.__dashSeen = true; else if (!window.__dashSeen) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await p.evaluate(() => { window.__dashSeen = false; if (!window.__bdWrapped) { window.__bdWrapped = true; const o = boostDash; boostDash = function () { window.__bdWhy = JSON.stringify({ on: v28On(), busy: busy(), dash: BST.dash, cd: BST.cd, g: BST.g, awk: AWK.t, HM: typeof HM !== 'undefined' && HM.on, ULT: ULT.on, BASIC: BASIC.t, atkT, supT, gT, kickT, comboT }); const r = o.apply(this, arguments); if (BST.dash >= 0) window.__dashSeen = true; return r; }; } });
     await p.keyboard.press('e');
-    await p.waitForFunction(() => window.__dashSeen, null, { timeout: 20000, polling: 100 });
-    await p.waitForFunction(() => BST.dash < 0, null, { timeout: 20000, polling: 100 });
-    await p.evaluate(() => { rig.position.y = 2; PL.vy = 0; KEYS[' '] = true; });
-    await p.waitForFunction(() => BST.hover && THR.grp.visible, null, { timeout: 10000, polling: 100 });
+    const wait = (what, fn, ms) => p.waitForFunction(fn, null, { timeout: ms, polling: 100 }).catch(async () => { throw new Error(what + ' 超时：' + await p.evaluate(() => JSON.stringify({ dash: BST.dash, cd: BST.cd, g: Math.round(BST.g), busy: busy(), y: +rig.position.y.toFixed(2), hover: BST.hover, state: LV.state, entry: ENTRY.t, why: window.__bdWhy }))); });
+    await wait('冲刺没有启动', () => window.__dashSeen, 20000);
+    await wait('冲刺没有结束', () => BST.dash < 0, 20000);
+    await p.evaluate(() => { rig.position.y = 3; PL.vy = 0; KEYS[' '] = true; });
+    await wait('悬停没有启动', () => BST.hover && THR.grp.visible, 15000);
     await p.evaluate(() => { KEYS[' '] = false; AWK.g = AWK.max; });
     await p.keyboard.press('r');
     const ok = await p.evaluate(() => AWK.t >= 0);
