@@ -96,6 +96,7 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
     // 只检查冲刺有没有启动（场上随机位置的训练机器人可能挡住冲刺距离，不能用移动距离判断）
     await p.evaluate(() => { window.__dashSeen = false; if (!window.__bdWrapped) { window.__bdWrapped = true; const o = boostDash; boostDash = function () { window.__bdWhy = JSON.stringify({ on: v28On(), busy: busy(), dash: BST.dash, cd: BST.cd, g: BST.g, awk: AWK.t, HM: typeof HM !== 'undefined' && HM.on, ULT: ULT.on, BASIC: BASIC.t, atkT, supT, gT, kickT, comboT }); const r = o.apply(this, arguments); if (BST.dash >= 0) window.__dashSeen = true; return r; }; } });
+    await p.waitForFunction(() => !busy(), null, { timeout: 60000, polling: 100 });   // 等上一个招式（例如教学里的千钻爆发）放完
     await p.keyboard.press('e');
     const wait = (what, fn, ms) => p.waitForFunction(fn, null, { timeout: ms, polling: 100 }).catch(async () => { throw new Error(what + ' 超时：' + await p.evaluate(() => JSON.stringify({ dash: BST.dash, cd: BST.cd, g: Math.round(BST.g), busy: busy(), y: +rig.position.y.toFixed(2), hover: BST.hover, state: LV.state, entry: ENTRY.t, why: window.__bdWhy }))); });
     await wait('冲刺没有启动', () => window.__dashSeen, 20000);
