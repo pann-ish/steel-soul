@@ -2026,7 +2026,7 @@ HEROES.saber={name:'苍月',en:'SABER',title:'光刃剑士',col:'#55e6ff',
     h.ext.blade=blade; h.ext.bladeLight=bl; h.ext.len=0; h.ext.trail=makeTrail(0x8ff0ff,18); blade.scale.set(1,.001,1); blade.visible=false;
   },
   idle(P,t){ const br=Math.sin(t*1.6)*.015; P.crouch=.04; P.lean=-.02; P.proud=.08+br; P.stance=.07; P.rUp=-.4; P.rEl=-.9; P.rShZ=.05; P.lUp=.22; P.lEl=-.75; P.lShZ=-.2; P.headX=-.05; P.legs[0].th=-.08; P.legs[1].th=.06; },   // knight: upright, hand on hilt
-  tick(h,dt,t){ const L=h.ext.len; h.ext.blade.visible=L>.02; const w=1+Math.max(0,L-3)*.06; h.ext.blade.scale.set(w,Math.max(.001,L),w); h.ext.bladeLight.intensity=L>.02?3+Math.random()*.6:0;
+  tick(h,dt,t){ const L=h.ext.len; h.ext.blade.visible=L>.02; const w=1.7+Math.max(0,L-3)*.06;   /* v2.9.6: 光剑加粗，远看也看得到 */ h.ext.blade.scale.set(w,Math.max(.001,L),w); h.ext.bladeLight.intensity=L>.02?3+Math.random()*.6:0;
     h.ext.blade.updateMatrixWorld(true); const a=h.ext.blade.localToWorld(new THREE.Vector3(0,.15,0)), b=h.ext.blade.localToWorld(new THREE.Vector3(0,1,0));
     trailTick(h.ext.trail,a,b,L>.5 && (h.ext.trailOn||false)); if(!h.isPartner) setSaberHum(L>.05,h.ext.swing||0); h.ext.swing=Math.max(0,(h.ext.swing||0)-dt*4); }
  },
@@ -3456,9 +3456,9 @@ const ENTRANCES={
     if(D.pil){ D.pil.material.opacity=T<1.4?.7:Math.max(0,.7-(T-1.4)*1.5); D.pil.scale.x=D.pil.scale.z=T<1.4?1:Math.max(.05,1-(T-1.4)*1.5); if(T>2){ scene.remove(D.pil); D.pil=null; } }
     if(T<1.4){ R.position.y=9*(1-ease(T/1.4)); P.headX=.35; P.rUp=.25; P.lUp=.25; P.crouch=0; }
     if(cross(T,dt,1.4)){ R.position.y=0; groundRing(rigW(0,0,0),0x9ff4ff,1,8,.6); emit(rigW(0,.3,0),Yv,24,.2,0xe8fbff); }
-    if(T>=1.5&&T<2.3){ const k=ease((T-1.5)/.5); e.len=k*2.4; P.rUp=lerp(.2,-1.6,k); P.rEl=lerp(-.2,-1.75,k); P.lUp=.22; P.lEl=-.75; P.headX=lerp(.35,-.05,k); if(cross(T,dt,1.55)&&AC) HSFX.swing(1.2); }
-    if(T>=2.3){ const k=ease(Math.min(1,(T-2.3)/.35)); e.len=2.4; e.trailOn=true; e.swing=3; P.rUp=lerp(-1.6,-1.2,k); P.rEl=lerp(-1.75,-.2,k); P.rShZ=lerp(0,1.1,k); P.waistY=lerp(0,.5,k); if(cross(T,dt,2.4)){ slashArc(rigW(0,4,2),0x9ff4ff,0,2.6); if(AC) HSFX.swing(1.4); } } },
-    end(){ HEROES.saber.h.ext.len=0; HEROES.saber.h.ext.trailOn=false; }},
+    if(T>=1.5&&T<2.3){ const k=ease((T-1.5)/.5); e.len=k*3.0; if(cross(T,dt,1.5)) emit(handW(HEROES.saber.h,1),Yv,20,.25,0x9ff4ff); P.rUp=lerp(.2,-1.6,k); P.rEl=lerp(-.2,-1.75,k); P.lUp=.22; P.lEl=-.75; P.headX=lerp(.35,-.05,k); if(cross(T,dt,1.55)&&AC) HSFX.swing(1.2); }
+    if(T>=2.3){ const k=ease(Math.min(1,(T-2.3)/.35)); e.len=3.0; e.trailOn=k<1; e.swing=3; P.rUp=lerp(-1.6,-2.5,k); P.rEl=lerp(-1.75,-.25,k); P.rShZ=lerp(0,.75,k); P.waistY=lerp(0,.3,k); P.lUp=.3; P.lEl=-.9; P.crouch=.12; P.stance=.25; if(cross(T,dt,2.4)){ slashArc(rigW(0,4,2),0x9ff4ff,0,2.6); if(AC) HSFX.swing(1.4); } } },
+    end(){ HEROES.saber.h.ext.trailOn=false; if(APP.state!=='select') HEROES.saber.h.ext.len=0; }},
   goliath:{dur:3.1,run(T,dt,P,R,D){ // heavy stomps in, fist-bumps twice (shockwaves), flexes
     if(T<1.3){ const k=T/1.3; R.position.z=lerp(-7,0,k); const s=Math.sin(T*Math.PI/.42*1); P.legs[0].th=s*.45; P.legs[1].th=-s*.45; P.legs[0].kn=Math.max(0,-s)*.6; P.legs[1].kn=Math.max(0,s)*.6; P.crouch=.12; P.rUp=-1.15; P.rEl=-2; P.lUp=-1.35; P.lEl=-2.05;
       if(Math.floor(T/.42)!==Math.floor((T-dt)/.42)){ groundRing(rigW(0,0,R.position.z),0xffb060,.4,3.5,.35); camKick=Math.max(camKick,.9); if(AC){ HSFX.punch(1); SFX.boom(.6); } } }
@@ -4729,6 +4729,10 @@ function domainOff(){ if(DOMAIN.m){ scene.remove(DOMAIN.m); DOMAIN.m.material.ma
 { const _ch=charge; charge=function(T,dt,P,col,t0,t1){ const st=ultStyle(); if(!st) return _ch.apply(this,arguments); if(T>=t0&&T<t1){ styleCharge(st,T,P,null,(T-t0)/(t1-t0)); camKick=Math.max(camKick,(T-t0)/(t1-t0)*.5); } }; }
 { const _mb=megaBoom; megaBoom=function(c,col,scl){ const st=ultStyle(); if(!st||!c) return _mb.apply(this,arguments); styleBoom(st,c.clone?c.clone():c,scl); }; }
 { const _tu=tryUlt; tryUlt=function(i){ const was=ULT.on; const r=_tu.apply(this,arguments); if(!was&&ULT.on&&i===1){ try{ domainOn(ULT_STYLE[CUR]||'fire'); }catch(e){} } return r; }; }
+// v2.9.6: 选人画面上苍月一直举着点亮的光剑（不会进场完就收掉）
+{ const _si=HEROES.saber.cfg.idle; HEROES.saber.cfg.idle=function(P,t){ _si(P,t); if(APP.state==='select'&&!(typeof ENT!=='undefined'&&ENT.on&&ENT.k==='saber')){ const e=HEROES.saber.h&&HEROES.saber.h.ext; if(e&&!busy()) e.len=3.0; P.rUp=-2.5; P.rEl=-.25; P.rShZ=.75; P.waistY=.3; P.lUp=.3; P.lEl=-.9; P.stance=.25; P.crouch=.1; } }; }
+{ const _oh2=openHeroSel; openHeroSel=function(){ const r=_oh2.apply(this,arguments); return r; }; }
+['toMenu','startCampaign'].forEach(n=>{ const f=window[n]; window[n]=function(){ try{ if(HEROES.saber.h) HEROES.saber.h.ext.len=0; }catch(e){} return f.apply(this,arguments); }; });
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
