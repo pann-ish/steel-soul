@@ -4733,6 +4733,122 @@ function domainOff(){ if(DOMAIN.m){ scene.remove(DOMAIN.m); DOMAIN.m.material.ma
 { const _si=HEROES.saber.cfg.idle; HEROES.saber.cfg.idle=function(P,t){ _si(P,t); if(APP.state==='select'&&!(typeof ENT!=='undefined'&&ENT.on&&ENT.k==='saber')){ const e=HEROES.saber.h&&HEROES.saber.h.ext; if(e&&!busy()) e.len=3.0; P.rUp=-2.5; P.rEl=-.25; P.rShZ=.75; P.waistY=.3; P.lUp=.3; P.lEl=-.9; P.stance=.25; P.crouch=.1; } }; }
 { const _oh2=openHeroSel; openHeroSel=function(){ const r=_oh2.apply(this,arguments); return r; }; }
 ['toMenu','startCampaign'].forEach(n=>{ const f=window[n]; window[n]=function(){ try{ if(HEROES.saber.h) HEROES.saber.h.ext.len=0; }catch(e){} return f.apply(this,arguments); }; });
+// ================= v2.9.6: U 极必杀全部重做 —— 每台都有明显的武器攻击 =================
+// 武器在开招时从手中召唤出来（闪光 + 由小变大），整招都拿在手上，攻击动作都看得见：
+// 赤焰魂 巨钻 · 苍月 巨型光剑 · 铁拳 钢神巨锤 · 影刃 影月太刀 + 巨型手里剑 · 雷神 雷枪 · 柠檬狼 冰牙长枪 · 捷虎 巨型麦克风 · 阿兰峥 狙击步枪
+const WPN={
+ drill(){ const g=new THREE.Group(); const c=new THREE.Mesh(new THREE.ConeGeometry(.95,4.2,24,6),new THREE.MeshStandardMaterial({color:0xffa040,metalness:.9,roughness:.25,emissive:0x5a1800})); c.position.y=2.4; g.add(c);
+   for(let i=0;i<6;i++){ const r=new THREE.Mesh(new THREE.TorusGeometry(.85-i*.13,.07,6,24),new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xff6a00,emissiveIntensity:1.2})); r.rotation.x=Math.PI/2; r.position.y=.6+i*.6; g.add(r); }
+   const b=new THREE.Mesh(new THREE.CylinderGeometry(.6,.7,.6,16),new THREE.MeshStandardMaterial({color:0x3a3a40,metalness:.9})); b.position.y=.1; g.add(b); g.userData.spin=c; return g; },
+ sword(){ const g=new THREE.Group(); const h=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.8,10),new THREE.MeshStandardMaterial({color:0xe8e8ee,metalness:.9,roughness:.2})); h.position.y=-.2; g.add(h);
+   const core=new THREE.Mesh(new THREE.CylinderGeometry(.1,.14,9,12),addm(0xffffff)); core.position.y=4.7; g.add(core); const glow=new THREE.Mesh(new THREE.CylinderGeometry(.32,.42,9.4,16),addm(0x55e6ff,{opacity:.55})); glow.position.y=4.7; g.add(glow); return g; },
+ hammer(){ const g=new THREE.Group(); const sh=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,5,10),new THREE.MeshStandardMaterial({color:0x4a3a2a,metalness:.6,roughness:.4})); sh.position.y=2.3; g.add(sh);
+   const hd=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.5,1.5),new THREE.MeshStandardMaterial({color:0xc9971a,metalness:.95,roughness:.22,emissive:0x2a1400})); hd.position.y=4.9; g.add(hd);
+   [-1,1].forEach(s=>{ const f=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.3,20),new THREE.MeshStandardMaterial({color:0xffb060,emissive:0xff6a00,emissiveIntensity:.8})); f.rotation.z=Math.PI/2; f.position.set(s*1.4,4.9,0); g.add(f); }); return g; },
+ katana(){ const g=new THREE.Group(); const bl=new THREE.Mesh(new THREE.BoxGeometry(.14,4.2,.38),new THREE.MeshStandardMaterial({color:0xdde4ff,metalness:1,roughness:.1})); bl.position.y=2.3; g.add(bl);
+   const ed=new THREE.Mesh(new THREE.BoxGeometry(.06,4.2,.08),addm(0xff3a4a)); ed.position.set(0,2.3,.22); g.add(ed); const gu=new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.5),new THREE.MeshStandardMaterial({color:0x1a0a22})); gu.position.y=.2; g.add(gu); return g; },
+ lance(){ const g=new THREE.Group(); const sh=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,6.5,10),new THREE.MeshStandardMaterial({color:0x2a3a6a,metalness:.8,emissive:0x1a2a5a})); sh.position.y=3; g.add(sh);
+   const tip=new THREE.Mesh(new THREE.ConeGeometry(.45,1.8,4),addm(0xfff4a0)); tip.position.y=7.1; g.add(tip); const aura=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,6.5,10,1,true),addm(0x9ff4ff,{opacity:.35})); aura.position.y=3; g.add(aura); return g; },
+ spear(){ const g=new THREE.Group(); const sh=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,5.5,8),new THREE.MeshStandardMaterial({color:0xd8f4ff,metalness:.6,roughness:.15})); sh.position.y=2.4; g.add(sh);
+   const tip=new THREE.Mesh(new THREE.OctahedronGeometry(.7),new THREE.MeshPhysicalMaterial({color:0xbfeaff,transparent:true,opacity:.85,roughness:.05,clearcoat:1,emissive:0x4a9ad0,emissiveIntensity:.6})); tip.scale.set(.6,1.8,.6); tip.position.y=5.8; g.add(tip); return g; },
+ mic(){ const g=new THREE.Group(); const sh=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,3.6,10),new THREE.MeshStandardMaterial({color:0x2a2030,metalness:.8})); sh.position.y=1.6; g.add(sh);
+   const hd=new THREE.Mesh(new THREE.SphereGeometry(1.1,20,14),new THREE.MeshStandardMaterial({color:0xd8d8e0,metalness:.9,roughness:.3,wireframe:false})); hd.position.y=4.1; g.add(hd);
+   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.12,8,28),addm(0xff4fd8)); ring.position.y=4.1; ring.rotation.x=Math.PI/2; g.add(ring); return g; },
+ rifle(){ const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(.42,2.4,.6),new THREE.MeshStandardMaterial({color:0x2a3038,metalness:.8,roughness:.35})); body.position.y=.9; g.add(body);
+   const bar=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,3.6,12),new THREE.MeshStandardMaterial({color:0x14181e,metalness:.9})); bar.position.y=3.9; g.add(bar);
+   const sc=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,1.2,12),new THREE.MeshStandardMaterial({color:0x1a1a1a})); sc.position.set(0,1.4,.45); g.add(sc); const lens=new THREE.Mesh(new THREE.CircleGeometry(.15,12),addm(0x4fe0c0)); lens.position.set(0,2.0,.45); lens.rotation.x=-Math.PI/2; g.add(lens);
+   const mz=new THREE.Object3D(); mz.position.y=5.8; g.add(mz); g.userData.muzzle=mz; return g; } };
+function wpnOn(D,type,col){ D.w=WPN[type](); D.w.scale.setScalar(.01); scene.add(D.w); D.wc=col; emit(handOf(1),Yv,30,.3,col); ringFX(handOf(1),col,.6,handOf(1).y,.4,.08); if(AC) SFX.whoosh(.5,true,.8); }
+function wpnPose(D,a,c,b,sc){ if(!D.w) return; D.w.position.copy(handOf(1)); D.w.quaternion.copy(rig.quaternion).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(a,c,b||0,'YXZ'))); D.w.scale.setScalar(lerp(D.w.scale.x,sc,.25)); }
+function wpnTip(D,len){ const v=new THREE.Vector3(0,len,0).applyQuaternion(D.w.quaternion).multiplyScalar(D.w.scale.x); return D.w.position.clone().add(v); }
+function wpnOff(D){ if(D.w){ emit(D.w.position.clone(),Yv,16,.2,D.wc||0xffffff); scene.remove(D.w); D.w=null; } (D.extra||[]).forEach(m=>scene.remove(m)); D.extra=[]; }
+const armFor=a=>-(Math.PI-a);   // 武器角度 → 手臂抬起角度
+function backHome(T,t0,dur,R,P,D){ const k=ease(Math.min(1,(T-t0)/dur)); R.position.lerp(new THREE.Vector3(0,0,0),k); R.rotation.set(0,0,0); P.crouch=lerp(P.crouch||0,.05,k); if(D.w) D.w.scale.setScalar(Math.max(.01,1-k)); if(k>=1) wpnOff(D); }
+const U_NEW={
+ blaze:{name:'极必杀·天元巨钻破',en:'HEAVEN-PIERCING GIGA DRILL',col:0xff6a1a,dur:4.4,run(T,dt,P,R,D){ const z=Math.max(2,TGT-3.2);
+   if(cross(T,dt,1e-4)){ setShot(.9,1.4,12,'mech',{dth:.1}); wpnOn(D,'drill',0xff6a1a); startUserDrill&&startUserDrill(); }
+   if(T<.8){ wpnPose(D,Math.PI*.5,0,0,1.25); P.rUp=armFor(Math.PI*.5); P.rEl=0; P.crouch=.35; P.lean=.2; }
+   if(T>=.8&&T<1.1){ const k=ease((T-.8)/.3); R.position.z=k*z; P.lean=.55; wpnPose(D,Math.PI*.5,0,0,1.25); if(Math.random()<.9) emitGas(rigW(0,2.5,R.position.z-1.5),rigDir(0,.2,-1),0xff6a1a); }
+   if(cross(T,dt,1.1)) setHitShot(1.4);
+   if(T>=1.1&&T<2.6){ R.position.z=z; P.rUp=armFor(Math.PI*.5); P.lean=.5; P.crouch=.3; wpnPose(D,Math.PI*.5,0,0,1.25+Math.sin(T*40)*.03); if(D.w) D.w.userData.spin.rotation.y+=dt*40;
+     if(Math.random()<.9){ const tp=wpnTip(D,4.5); emit(tp,new THREE.Vector3((Math.random()-.5),Math.random(),(Math.random()-.5)),3,.35,[0xffd070,0xff6a1a][(Math.random()*2)|0]); }
+     if(Math.floor(T/.12)!==Math.floor((T-dt)/.12)){ strike(110,1,false); camKick=Math.max(camKick,.8); } }
+   if(cross(T,dt,2.6)){ stopUserDrill&&stopUserDrill(); strikeLine(1000,24,3.2); megaBoom(tgtWorld(),0xff6a1a,1.1); impactFrame('#ff5a1f','贯穿！！'); slowMo(.6); }
+   if(T>=2.6&&T<3.2){ R.position.z=z+lerp(0,3,ease((T-2.6)/.3)); wpnPose(D,Math.PI*.5,0,0,1.25); }
+   if(T>=3.2) backHome(T,3.2,1.0,R,P,D); },end(D){ stopUserDrill&&stopUserDrill(); wpnOff(D); }},
+ saber:{name:'极必杀·苍月十字斩',en:'AZURE MOON CROSS',col:0x9ff4ff,dur:4.2,run(T,dt,P,R,D){ const z=Math.max(2,TGT-5);
+   if(cross(T,dt,1e-4)){ setShot(.4,1.5,14,'mech',{dth:.1}); wpnOn(D,'sword',0x9ff4ff); if(HEROES.saber.h) HEROES.saber.h.ext.len=0; }
+   if(T<.9){ wpnPose(D,.05,0,0,1); P.rUp=-3.0; P.rEl=-.1; P.lUp=-2.8; P.crouch=.2; if(Math.random()<.6) emit(wpnTip(D,9),Yv,2,.2,0xe8fbff); }
+   if(cross(T,dt,.9)){ R.position.z=z; setHitShot(1.5); }
+   if(T>=.9&&T<1.25){ const k=ease((T-.9)/.35); const c=lerp(1.5,-1.5,k); wpnPose(D,Math.PI*.5,c,0,1); P.rUp=armFor(Math.PI*.5); P.rShZ=lerp(.9,-.6,k); P.waistY=lerp(.7,-.7,k); P.crouch=.3; }
+   if(cross(T,dt,1.12)){ strikeArea(14,520,10,true); slashArc(tgtWorld(),0xffffff,0,5); slashLine(tgtWorld(),14,0x9ff4ff,3,.2); if(AC) HSFX.swing(1.6); }
+   if(T>=1.25&&T<1.6){ const k=ease((T-1.25)/.35); wpnPose(D,lerp(Math.PI*.5,0,k),0,0,1); P.rUp=armFor(lerp(Math.PI*.5,0,k)); P.waistY=0; }
+   if(T>=1.6&&T<1.85){ const k=ease((T-1.6)/.25); wpnPose(D,lerp(0,Math.PI*.62,k),0,0,1); P.rUp=armFor(lerp(0,Math.PI*.62,k)); P.lUp=P.rUp; P.crouch=lerp(.2,.55,k); P.lean=lerp(0,.4,k); }
+   if(cross(T,dt,1.8)){ strikeLine(900,30,3.4); slashArc(tgtWorld(),0x9ff4ff,Math.PI/2,5); megaBoom(tgtWorld(),0x9ff4ff,1); impactFrame('#55e6ff','十字斩！！'); if(AC) HSFX.swing(2); }
+   if(T>=1.85&&T<3.0){ wpnPose(D,Math.PI*.62,0,0,1); P.crouch=.55; P.lean=.4; }
+   if(T>=3.0) backHome(T,3.0,1.0,R,P,D); },end(D){ wpnOff(D); }},
+ goliath:{name:'极必杀·钢神巨锤',en:'TITAN WAR HAMMER',col:0xffa040,dur:4.4,run(T,dt,P,R,D){ const z=Math.max(2,TGT-3.5);
+   if(cross(T,dt,1e-4)){ setShot(.6,1.45,13,'mech',{dth:.1}); wpnOn(D,'hammer',0xffa040); }
+   if(T<.8){ wpnPose(D,.3,0,0,1); P.rUp=-2.8; P.lUp=-2.8; P.rEl=P.lEl=-.2; P.crouch=.3; }
+   if(T>=.8&&T<1.6){ const k=ease((T-.8)/.8); R.position.z=k*z; R.position.y=Math.sin(k*Math.PI)*9; wpnPose(D,lerp(.3,-.9,k),0,0,1.15); P.rUp=P.lUp=-3.0; P.crouch=.1; if(cross(T,dt,.82)) setShot(1.3,1.5,20,'hitmid',{dth:.05}); }
+   if(T>=1.6&&T<1.85){ const k=ease((T-1.6)/.25); R.position.y=lerp(R.position.y,0,k); wpnPose(D,lerp(-.9,Math.PI*.82,k),0,0,1.15); P.rUp=P.lUp=armFor(lerp(-.9,Math.PI*.82,k)); P.crouch=lerp(.1,.6,k); P.lean=lerp(0,.5,k); }
+   if(cross(T,dt,1.82)){ const g=new THREE.Vector3(tgtWorld().x,.05,tgtWorld().z); strikeArea(16,1300,24,true); bzCrater(g,9); megaBoom(tgtWorld(),0xffa040,1.2); impactFrame('#ffb060','崩山！！'); camKick=4; slowMo(.6); }
+   if(T>=1.85&&T<3.1){ R.position.y=0; wpnPose(D,Math.PI*.82,0,0,1.15); P.crouch=.6; P.lean=.5; if(Math.random()<.5) emitDebris(wpnTip(D,5),2,.2); }
+   if(T>=3.1) backHome(T,3.1,1.0,R,P,D); },end(D){ wpnOff(D); }},
+ shade:{name:'极必杀·影月双斩',en:'SHADOW MOON BLADES',col:0xff3a4a,dur:4.4,run(T,dt,P,R,D){ const n=6;
+   if(cross(T,dt,1e-4)){ setShot(.5,1.45,12,'mech',{dth:.1}); wpnOn(D,'katana',0xff3a4a); D.i=-1; }
+   if(T<.7){ wpnPose(D,Math.PI*.85,0,.3,1.2); P.crouch=.45; P.lean=.35; P.rUp=-.3; }
+   if(cross(T,dt,.7)) setShot(1.4,1.35,15,'dummy',{dth:.25});
+   if(T>=.7&&T<2.2){ const i=Math.min(n-1,Math.floor((T-.7)/.25)), lt=(T-.7-i*.25)/.25;
+     if(i!==D.i){ D.i=i; const a=i*2.1+.3; emit(rigW(R.position.x,2.5,R.position.z),Yv,10,.15,0x5a2a8a); R.position.set(Math.sin(a)*3.4,0,TGT-Math.cos(a)*3.4); R.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a)); HSFX.swing(1+i*.05); }
+     const s=i%2?1:-1, q=ease(Math.min(1,lt*1.8)); wpnPose(D,Math.PI*.5,R.rotation.y+lerp(1.3*s,-1.3*s,q),0,1.2); P.rUp=armFor(Math.PI*.5); P.rShZ=lerp(1*s,-.8*s,q); P.waistY=lerp(.6*s,-.6*s,q); P.crouch=.3;
+     if(lt>.5&&!D['h'+i]){ D['h'+i]=1; strike(160,1,false); slashLine(tgtWorld(),8,i%2?0xff3a4a:0xb06aff,3,.14); hitStop=Math.max(hitStop,.04); } }
+   if(cross(T,dt,2.2)){ R.position.set(0,0,0); R.rotation.set(0,0,0); setShot(.7,1.4,14,'hitmid',{dth:.1});
+     const sh=new THREE.Mesh(shurikenGeo,new THREE.MeshStandardMaterial({color:0xdde4ff,metalness:1,roughness:.1,emissive:0x5a0a1a})); sh.scale.setScalar(5); sh.rotation.x=Math.PI/2; D.extra=[sh]; travel(sh,handOf(1),tgtWorld(),.35,60,0xff3a4a); }
+   if(T>=2.2&&T<2.6){ wpnPose(D,Math.PI*.4,0,0,1.2); P.rUp=-1.8; P.rShZ=-.6; }
+   if(cross(T,dt,2.55)){ strikeArea(14,1000,20,true); megaBoom(tgtWorld(),0x8a2aff,1.1); impactFrame('#ff3a4a','影月！！'); slowMo(.5); }
+   if(T>=3.1) backHome(T,3.1,1.0,R,P,D); },end(D){ wpnOff(D); }},
+ volt:{name:'极必杀·雷枪贯天',en:'THUNDER LANCE',col:0xffe14a,dur:4.4,run(T,dt,P,R,D){
+   if(cross(T,dt,1e-4)){ setShot(.5,1.55,13,'mech',{dth:.1,lift:2}); wpnOn(D,'lance',0xffe14a); }
+   if(T<1.2){ wpnPose(D,.1,0,0,1); P.rUp=-3.0; P.rEl=-.1; P.lUp=-.3; P.crouch=.25; if(Math.random()<.35){ const an=Math.random()*6.28; bolt(rigW(Math.cos(an)*3,12,Math.sin(an)*3),wpnTip(D,7),.07,0x9ff4ff,.15,2); } }
+   if(T>=1.2&&T<1.6){ const k=ease((T-1.2)/.4); R.position.y=k*7; wpnPose(D,lerp(.1,-.5,k),0,0,1); P.rUp=-3.0; P.lean=-.2; if(cross(T,dt,1.22)) setShot(1.2,1.6,22,'hitmid',{dth:.05}); }
+   if(cross(T,dt,1.6)){ const sp=D.w; D.w=null; D.extra=[sp]; const from=sp.position.clone(), to=tgtWorld();
+     const t0={t:0}; sp.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),to.clone().sub(from).normalize()); PFX.push({tick(dt){ t0.t+=dt; const k=Math.min(1,t0.t/.22); sp.position.lerpVectors(from,to,k); emit(sp.position.clone(),Yv,2,.1,0xfff4a0); return k<1; }}); if(AC) SFX.whoosh(.4,false,.9); }
+   if(T>=1.6&&T<1.85){ P.rUp=armFor(Math.PI*.55); P.lean=.4; }
+   if(cross(T,dt,1.84)){ strikeArea(15,1200,22,true); megaBoom(tgtWorld(),0xffe14a,1.2); impactFrame('#ffe14a','贯天！！'); slowMo(.5); }
+   if(T>=1.85&&T<2.8){ R.position.y=lerp(R.position.y,0,.1); }
+   if(T>=2.8) backHome(T,2.8,1.0,R,P,D); },end(D){ wpnOff(D); }},
+ lemonwolf:{name:'极必杀·冰牙连枪',en:'FROST FANG LANCE',col:0xbfeaff,dur:4.4,run(T,dt,P,R,D){ const z=Math.max(2,TGT-4.6);
+   if(cross(T,dt,1e-4)){ setShot(.6,1.45,12,'mech',{dth:.1}); wpnOn(D,'spear',0xbfeaff); }
+   if(T<.7){ wpnPose(D,Math.PI*.5,0,0,1); P.rUp=armFor(Math.PI*.5); P.crouch=.4; P.lean=.3; }
+   if(T>=.7&&T<.95){ R.position.z=ease((T-.7)/.25)*z; wpnPose(D,Math.PI*.5,0,0,1); if(cross(T,dt,.72)) setHitShot(1.4); }
+   if(T>=.95&&T<2.3){ R.position.z=z; const ph=(T-.95)/.135, f=ph%1, thrust=f<.5?ease(f*2):1-ease((f-.5)*2); const jit=Math.sin(Math.floor(ph)*2.3)*.25;
+     wpnPose(D,Math.PI*.5+jit*.4,jit,0,1); D.w.position.add(rigDir(0,0,thrust*1.6)); P.rUp=armFor(Math.PI*.5); P.rEl=lerp(-1.2,0,thrust); P.lean=.3+thrust*.2;
+     if(Math.floor(ph)!==Math.floor((T-dt-.95)/.135)){ strike(80,1,false); const tp=wpnTip(D,6); emit(tp,rigDir(0,0,1),8,.25,0xe8fbff); if(AC) HSFX.crack(.3); } }
+   if(cross(T,dt,2.3)){ wpnPose(D,Math.PI*.5,0,0,1.8); strikeLine(950,26,3.2); const g=new THREE.Vector3(tgtWorld().x,.05,tgtWorld().z); iceRing(g,14,2.5); megaBoom(tgtWorld(),0xbfeaff,1.1); impactFrame('#bfeaff','冰牙！！'); slowMo(.5); }
+   if(T>=2.3&&T<3.1){ wpnPose(D,Math.PI*.5,0,0,1.6); P.lean=.5; P.crouch=.35; }
+   if(T>=3.1) backHome(T,3.1,1.0,R,P,D); },end(D){ wpnOff(D); }},
+ junxiang:{name:'极必杀·巨麦全垒打',en:'MEGA MIC HOME RUN',col:0xff4fd8,dur:4.4,run(T,dt,P,R,D){ const z=Math.max(2,TGT-4);
+   if(cross(T,dt,1e-4)){ setShot(.5,1.45,12,'mech',{dth:.1}); wpnOn(D,'mic',0xff4fd8); bubble('看我的！',rigW(0,6,0),new THREE.Vector3(0,1,0),{bg:'#ff4fd8',fg:'#fff',s:.8,life:.8}); }
+   if(T<.8){ wpnPose(D,-.4,-1.2,0,1); P.rUp=-2.6; P.rShZ=.9; P.waistY=.8; P.crouch=.3; }
+   if(T>=.8&&T<1.0){ R.position.z=ease((T-.8)/.2)*z; if(cross(T,dt,.82)) setHitShot(1.3); }
+   if(T>=1.0&&T<1.3){ const k=ease((T-1.0)/.3); wpnPose(D,Math.PI*.5,lerp(1.6,-1.6,k),0,1.1); P.rUp=armFor(Math.PI*.5); P.rShZ=lerp(.9,-.8,k); P.waistY=lerp(.8,-.9,k); }
+   if(cross(T,dt,1.18)){ strikeArea(13,600,30,true); bubble('全垒打！！',tgtWorld().add(new THREE.Vector3(0,2,0)),new THREE.Vector3(0,2,0),{bg:'#ffd23a',fg:'#3a0030',s:1,life:1}); bzShock(tgtWorld(),3,0xff4fd8); if(AC) SFX.boom(1.2); }
+   if(T>=1.3&&T<1.7){ const k=ease((T-1.3)/.4); wpnPose(D,lerp(Math.PI*.5,.2,k),0,0,1.1); P.rUp=armFor(lerp(Math.PI*.5,.2,k)); P.waistY=0; }
+   if(T>=1.7&&T<2.7){ wpnPose(D,.25,0,0,1.1); P.rUp=-2.9; P.headX=-.3; if(Math.floor(T/.15)!==Math.floor((T-dt)/.15)){ const r0=wpnTip(D,4.1); const m=new THREE.Mesh(new THREE.TorusGeometry(1,.15,8,32),addm([0xff4fd8,0xffd23a,0x4fe0ff][(Math.random()*3)|0],{opacity:.9})); m.position.copy(r0); m.lookAt(tgtWorld()); travel(m,r0,tgtWorld(),.25,0,0); strike(70,1,false); } }
+   if(cross(T,dt,2.7)){ strikeLine(800,24,4); megaBoom(tgtWorld(),0xff4fd8,1.1); impactFrame('#ff4fd8','安可！！'); slowMo(.5); }
+   if(T>=3.1) backHome(T,3.1,1.0,R,P,D); },end(D){ wpnOff(D); }},
+ yunhong:{name:'极必杀·静默狙杀',en:'SILENT SNIPE',col:0x4fe0c0,dur:4.4,run(T,dt,P,R,D){
+   if(cross(T,dt,1e-4)){ setShot(1.4,1.45,10,'mech',{dth:.05}); wpnOn(D,'rifle',0x4fe0c0); D.laser=null; }
+   if(T<3.0){ wpnPose(D,Math.PI*.5,0,0,1.1); P.rUp=armFor(Math.PI*.5); P.lUp=armFor(Math.PI*.5); P.lEl=-.8; P.crouch=.35; P.headX=.1; }
+   if(cross(T,dt,.6)){ const l=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,1,6,1,true),addm(0xff2a2a,{opacity:.85})); scene.add(l); D.laser=l; D.extra=[l]; setHitShot(1.6); }
+   if(D.laser&&D.w&&T<2.9){ const a=D.w.userData.muzzle.getWorldPosition(new THREE.Vector3()), b=tgtWorld(); D.laser.position.copy(a).lerp(b,.5); D.laser.scale.y=a.distanceTo(b); D.laser.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize()); }
+   [1.2,1.6,2.0].forEach(t=>{ if(cross(T,dt,t)){ const a=D.w.userData.muzzle.getWorldPosition(new THREE.Vector3()); beamTo(a,tgtWorld(),0x4fe0c0,.18,.3); emit(a,rigDir(0,0,1),12,.3,0xffffff); strike(320,6,true); camKick=Math.max(camKick,1.4); R.position.z-=.4; if(AC) SFX.boom(.8); } });
+   if(T>=2.0&&T<2.6){ if(Math.random()<.8) emit(D.w.userData.muzzle.getWorldPosition(new THREE.Vector3()),Yv,2,.1,0x4fe0c0); }
+   if(cross(T,dt,2.6)){ const a=D.w.userData.muzzle.getWorldPosition(new THREE.Vector3()); beamTo(a,tgtWorld().add(rigDir(0,0,20)),0xffffff,.9,.6); beamTo(a,tgtWorld().add(rigDir(0,0,20)),0x4fe0c0,1.6,.7); strikeLine(1000,24,3); megaBoom(tgtWorld(),0x4fe0c0,1); impactFrame('#4fe0c0','……终。'); slowMo(.6); if(D.laser){ scene.remove(D.laser); D.laser=null; } }
+   if(T>=3.0) backHome(T,3.0,1.0,R,P,D); },end(D){ wpnOff(D); }} };
+Object.keys(U_NEW).forEach(k=>{ const N=U_NEW[k], old=ULTS[k]&&ULTS[k][0]; if(!old) return;
+  ULTS[k][0]={name:N.name,cut:[N.name,N.en],cost:old.cost,dur:N.dur,run(T,dt,P,R,D){ N.run(T,dt,P,R,D); },end(D){ try{ N.end(D); }catch(e){} }}; });
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
