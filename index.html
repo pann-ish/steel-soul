@@ -38,24 +38,25 @@
 <style id="bootStyle">
 /* v2.9.5 开场载入画面重做：新封面暗化当背景、金属斜体标题 + 金色 STEEL SOUL 横条、细发光进度条（覆盖旧样式） */
 html body #loadScr{background:#07060a}
-html body #loadScr::before{content:"";position:absolute;inset:-4%;background:url(assets/cover-bg.jpg) center 60%/cover no-repeat;filter:brightness(.34) saturate(1.1) blur(1.5px);animation:bootZoom 14s ease-out both}
-html body #loadScr::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 55% at 50% 42%,rgba(255,110,40,.22),rgba(0,0,0,0) 60%),linear-gradient(180deg,rgba(7,6,10,.55) 0%,rgba(7,6,10,0) 30%,rgba(7,6,10,0) 55%,#07060a 92%);pointer-events:none}
-@keyframes bootZoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+html body #loadScr::before{content:"";position:absolute;inset:0;background:url(assets/boot-bg.jpg) center 62%/cover no-repeat;animation:bootRise 1.6s ease-out both}
+html body #loadScr::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,6,10,.35) 0%,rgba(7,6,10,0) 25%);pointer-events:none}
+@keyframes bootRise{from{transform:translateY(3%);opacity:.4}to{transform:none;opacity:1}}
 html body #loadScr>*{z-index:1}
-html body #loadScr .lines{opacity:.12}
+html body #loadScr .lines{display:none}
 html body #loadScr>svg{display:none}
 html body #loadScr .fade{display:none}
-html body #loadScr .top{margin-top:max(16vh,calc(env(safe-area-inset-top) + 8vh))}
+html body #loadScr .top{margin-top:max(9vh,env(safe-area-inset-top))}
 html body #loadScr .top p{font-size:clamp(11px,min(3vw,2.6vh),15px);letter-spacing:.6em;color:#ffd9a0;opacity:.85;margin-bottom:.4em}
 html body #loadScr h1{font-size:clamp(52px,min(19vw,17vh),132px);letter-spacing:.02em;transform:skewX(-10deg);background:linear-gradient(180deg,#ffffff 0%,#dfe3ea 42%,#6a6e78 50%,#f2f4f8 63%,#a4a8b0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 22px rgba(255,110,40,.55)) drop-shadow(5px 5px 0 #0c0805)}
 html body #loadScr .en{display:inline-block;margin-top:.35em;padding:.18em 1.2em .14em;font-size:clamp(15px,min(5vw,4.6vh),30px);letter-spacing:.32em;color:#1a0e02;text-shadow:none;font-style:italic;background:linear-gradient(180deg,#fff1b0,#d8a028 52%,#7a5208);border:3px solid #0c0805;box-shadow:0 0 18px rgba(255,180,60,.45);transform:skewX(-10deg)}
-html body #loadScr .bot{gap:9px}
+html body #loadScr .bot{gap:9px} html body #loadScr .tag{display:none}
 html body #loadScr .tag{font-size:clamp(18px,min(5.6vw,5.2vh),34px);letter-spacing:.12em;color:#fff3e0;text-shadow:0 0 16px #ff5a1f,0 2px 4px #000}
 html body #loadScr .bar{width:min(460px,80vw);height:6px;border:1px solid rgba(255,210,120,.65);background:rgba(0,0,0,.55);box-shadow:0 0 12px rgba(255,140,40,.35)}
 html body #loadScr .bar i{background:linear-gradient(90deg,#ff5a1f,#ffd23a,#fff);box-shadow:0 0 10px #ffb040}
 html body #loadScr .st{font-size:12px;letter-spacing:.35em;color:#ffe8d0;opacity:.85}
 html body #loadScr .tip{font-size:12px;opacity:.75}
 html body #loadScr.art::before,html body #loadScr.art::after{display:none}
+@media (orientation:landscape){ html body #loadScr::before{background-image:url(assets/boot-bg-wide.jpg);background-position:center 70%} }
 @media (orientation:landscape) and (max-height:500px){ html body #loadScr .top{margin-top:max(7vh,env(safe-area-inset-top))} html body #loadScr .tag{display:none} }
 </style>
 <style id="compactPhone">
