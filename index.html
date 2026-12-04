@@ -4854,6 +4854,48 @@ Object.keys(U_NEW).forEach(k=>{ const N=U_NEW[k], old=ULTS[k]&&ULTS[k][0]; if(!o
   ULTS[k][0]={name:N.name,cut:[N.name,N.en],cost:old.cost,dur:N.dur,run(T,dt,P,R,D){ N.run(T,dt,P,R,D); },end(D){ try{ N.end(D); }catch(e){} }}; });
 // ================= v2.9.7: 教学战用「整备出击」 =================
 { const _sc=startCampaign; startCampaign=function(){ const r=_sc.apply(this,arguments); if(FLOW.chap===0) playTrack('select'); return r; }; }
+// ================= v2.9.8: 机甲战斗音效（四层重击 · 距离衰减 · 连击变调 · 推进/战损/觉醒音效） =================
+// 数值来自 MechaCombatAudioManager 配置：四层增益、最远 120m、连击 ±35 音分。
+const MECH_AUDIO={layers:{sub:1.25,body:.95,trans:.75,tail:.95},maxDist:120,comboCents:35,awakenGain:1.18};
+const MAU={last:0,combo:0,comboT:0,hum:null,stage:0,tick:0,boostFull:true};
+function mauDistGain(d){ d=Math.max(0,Math.min(MECH_AUDIO.maxDist,d)); return Math.max(.08,1-Math.pow(d/(MECH_AUDIO.maxDist*1.12),1.15)); }
+function mauPan(x,z){ try{ const r=new THREE.Vector3(x,1,z).project(camera); return Math.max(-.8,Math.min(.8,r.x*.8)); }catch(e){ return 0; } }
+function mechHeavyHit(x,z,big){ if(!AC||muted) return; const t=AC.currentTime; if(t-MAU.last<.045) return; MAU.last=t;
+  if(t-MAU.comboT>.9) MAU.combo=0; MAU.combo=Math.min(MAU.combo+1,12); MAU.comboT=t;
+  const d=camera?camera.position.distanceTo(new THREE.Vector3(x,1,z)):28, L=MECH_AUDIO.layers;
+  const g=mauDistGain(d)*(AWK.t>=0?MECH_AUDIO.awakenGain:1)*(big?1:.55);
+  const cents=(Math.random()*2-1)*MECH_AUDIO.comboCents+MAU.combo*8, pm=Math.pow(2,cents/1200);
+  const out=AC.createGain(); out.gain.value=.85; let node=out; if(AC.createStereoPanner){ const pn=AC.createStereoPanner(); pn.pan.value=mauPan(x,z); out.connect(pn); node=pn; } node.connect(A.hit);
+  // 1 sub 85→32Hz
+  const so=osc('sine',85*pm,t); so.frequency.exponentialRampToValueAtTime(32,t+.22); const sg=gainEnv(t,.003,.7*L.sub*g,.25); so.connect(sg); sg.connect(out); so.start(t); so.stop(t+.3);
+  // 2 body：金属撞击的中频冲击
+  const bo=osc('triangle',190*pm,t); bo.frequency.exponentialRampToValueAtTime(70*pm,t+.14); const bf=AC.createBiquadFilter(); bf.type='lowpass'; bf.frequency.value=900; const bg=gainEnv(t,.002,.55*L.body*g,.16); bo.connect(bf); bf.connect(bg); bg.connect(out); bo.start(t); bo.stop(t+.2);
+  // 3 transient：清脆的“咔”
+  const n=noiseSrc(t,.05); const nf=AC.createBiquadFilter(); nf.type='highpass'; nf.frequency.value=2400*pm; const ng=gainEnv(t,.0005,.6*L.trans*g,.035); n.connect(nf); nf.connect(ng); ng.connect(out);
+  // 4 tail：金属余音 + 尘土
+  const tn=noiseSrc(t+.02,.6); const tf=AC.createBiquadFilter(); tf.type='bandpass'; tf.frequency.value=650*pm; tf.Q.value=1.4; const tg=gainEnv(t+.02,.01,.28*L.tail*g,big?.5:.28); tn.connect(tf); tf.connect(tg); tg.connect(A.fx);
+  if(big) metalRing(t,330*pm,.6,.08*g,A.fx); }
+{ const _he=hitEnemy; hitEnemy=function(e,dmg,force,big){ const alive=e&&!e.dead; const r=_he.apply(this,arguments); if(alive&&MODE==='level') try{ mechHeavyHit(e.x,e.z,big||dmg>=300); }catch(err){} return r; }; }
+// 推进：悬停时持续的喷射声；推进槽回满时提示音
+function mauHum(on){ if(!AC) return; if(!MAU.hum){ const n=AC.createBufferSource(); n.buffer=noiseBuf; n.loop=true; const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=420; f.Q.value=.8; const g=AC.createGain(); g.gain.value=0; n.connect(f); f.connect(g); g.connect(A.fx); n.start(); MAU.hum={n,f,g}; }
+  const t=AC.currentTime; MAU.hum.g.gain.setTargetAtTime(on?(AWK.t>=0?.22:.15):0,t,on?.08:.2); MAU.hum.f.frequency.setTargetAtTime(on?(AWK.t>=0?620:420):300,t,.2); }
+function mauChirp(f0,f1,dur,vol,type='sine'){ if(!AC||muted) return; const t=AC.currentTime; const o=osc(type,f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur); const g=gainEnv(t,.005,vol,dur); o.connect(g); g.connect(A.fx); o.start(t); o.stop(t+dur+.05); }
+// 战损：火花噼啪 / 漏气嘶嘶 / 着火呼呼
+function mauDamage(lvl){ if(!AC||muted) return; const t=AC.currentTime;
+  if(lvl>=1){ for(let i=0;i<(lvl>=3?5:3);i++){ const tt=t+Math.random()*.25; const n=noiseSrc(tt,.03); const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=3500+Math.random()*3000; const g=gainEnv(tt,.0005,.12,.02); n.connect(f); f.connect(g); g.connect(A.fx); } }
+  if(lvl>=2&&Math.random()<.5){ const n=noiseSrc(t,.6); const f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=5000; const g=gainEnv(t,.08,.05,.45); n.connect(f); f.connect(g); g.connect(A.fx); }
+  if(lvl>=3){ const n=noiseSrc(t,.9); const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=500; const g=gainEnv(t,.15,.12,.7); n.connect(f); f.connect(g); g.connect(A.fx); } }
+(function mauLoop(){ requestAnimationFrame(mauLoop); if(!AC) return;
+  const inFight=MODE==='level'&&APP.state==='game'&&!PL.dead;
+  mauHum(inFight&&!!BST.hover);
+  if(!inFight){ MAU.stage=0; return; }
+  if(BST.g>=BST.max&&!MAU.boostFull){ mauChirp(700,1400,.12,.08,'triangle'); setTimeout(()=>mauChirp(1100,2000,.1,.06,'triangle'),90); }   // boost_recover
+  MAU.boostFull=BST.g>=BST.max;
+  if(DMG.lvl>MAU.stage) mauChirp(900,420,.35,.12,'square');   // 进入新的战损阶段：警报
+  MAU.stage=DMG.lvl;
+  const now_=performance.now(); if(DMG.lvl>0&&now_-MAU.tick>(DMG.lvl===3?600:DMG.lvl===2?1000:1500)){ MAU.tick=now_; mauDamage(DMG.lvl); } })();
+// 觉醒：开启时加一段上升的能量声，结束时下降
+{ const _aw=awaken; awaken=function(){ const before=AWK.t; const r=_aw.apply(this,arguments); if(before<0&&AWK.t>=0){ mauChirp(120,1200,.8,.18,'sawtooth'); setTimeout(()=>mauChirp(600,2400,.5,.1),300); } return r; }; }
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));
