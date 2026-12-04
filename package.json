@@ -8,7 +8,8 @@
     "pretest": "node tools/build.mjs",
     "test": "node tests/smoke.mjs",
     "test:video": "node tools/build.mjs && node tests/smoke.mjs --video test-videos",
-    "test:quick": "node tools/build.mjs && node tests/smoke.mjs --quick"
+    "test:quick": "node tools/build.mjs && node tests/smoke.mjs --quick",
+    "build:itch": "node tools/itch.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0",

@@ -3,3 +3,4 @@ test-videos/
 _site/
 # all.html 由 tools/build.mjs 自动生成，不要手动创建
 /all.html
+_itch/
