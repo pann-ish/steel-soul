@@ -1353,14 +1353,17 @@ function loadBGM(){ musRequest('title'); }
 function bgmTarget(){ return BGM.on&&!muted?.5:0; }
 function bgmLevel(tc=.4){ if(BGM.g&&AC) BGM.g.gain.setTargetAtTime(bgmTarget(),AC.currentTime,tc); }
 function playBGM(){ playTrack(MUS.want||'title'); }
-const TRACK_IDS=['title','party','silent','select','space','lava','ice','storm','shadow','arena'];
+const TRACK_IDS=['title','select','victory','city','frontier','cosmos'];
+// v2.9.7 新音乐（Flow Music）：每个关卡用哪首歌；标题/选人/胜利各一首
+const STAGE_MUSIC={space:'cosmos',ice:'cosmos',lava:'frontier',storm:'frontier',silent:'frontier',shadow:'city',arena:'city',party:'select'};
+const musId=id=>STAGE_MUSIC[id]||id;
 const MUS={cache:{},pending:{},cur:null,want:'title'};
-function musRequest(id){ if(!AC||MUS.cache[id]||MUS.pending[id]||!TRACK_IDS.includes(id)) return; MUS.pending[id]=true;
+function musRequest(id){ id=musId(id); if(!AC||MUS.cache[id]||MUS.pending[id]||!TRACK_IDS.includes(id)) return; MUS.pending[id]=true;
   fetch('assets/music/'+id+'.m4a').then(r=>{ if(!r.ok) throw new Error('music '+r.status); return r.arrayBuffer(); })
     .then(ab=>AC.decodeAudioData(ab,buf=>{ delete MUS.pending[id]; MUS.cache[id]=buf; if(id==='title') BGM.buf=buf; if(MUS.want===id) playTrack(id); else if(!BGM.src&&BGM.want) playTrack(MUS.want); },()=>{ delete MUS.pending[id]; }))
     .catch(()=>{ delete MUS.pending[id]; }); }   // 下载失败（例如离线又没缓存）就先不放，下次再试
 function trackBuf(id){ return MUS.cache[id]; }
-function playTrack(id){ MUS.want=id; BGM.want=true; if(!AC) return; let buf=trackBuf(id), play=id;
+function playTrack(id){ id=musId(id); MUS.want=id; BGM.want=true; if(!AC) return; let buf=trackBuf(id), play=id;
   if(!buf){ musRequest(id); if(BGM.src) return; buf=trackBuf('title'); play='title'; if(!buf){ musRequest('title'); return; } }   // keep music going while the wanted song loads
   if(MUS.cur===play&&BGM.src) return;
   if(BGM.src){ const o=BGM.src, og=BGM.g; og.gain.setTargetAtTime(0,AC.currentTime,.3); setTimeout(()=>{ try{ o.stop(); }catch(e){} og.disconnect(); },1500); }
@@ -1784,7 +1787,7 @@ function levelTick(dt,rdt){
     const alive=LV.enemies.filter(e=>!e.dead).length;
     if(LV.training){ if(alive===0){ LV.rsp+=dt; if(LV.rsp>1.5){ LV.rsp=0; spawnTraining(); } } }
     else if(LV.stage===1 && alive===0 && !busy()){ if(LV.wave<LV.chap.waves.length-1){ LV.state='wbreak'; LV.t=0; banner('WAVE '+(LV.wave+2),'下一波敌军来袭！',1.6); } else { LV.state='clear'; LV.t=0; banner('WAVE CLEAR','全部敌军已击退！Boss 即将出现',2.4); } }
-    if(!LV.training && LV.stage===2 && LV.boss && LV.boss.dead && alive===0 && !busy()){ LV.state='win'; LV.t=0; banner('MISSION COMPLETE',(LV.boss?LV.boss.bname:'Boss')+' 已被击破',2.2); setTimeout(()=>{ if(LV.state==='win') campResult(true); },1800); }
+    if(!LV.training && LV.stage===2 && LV.boss && LV.boss.dead && alive===0 && !busy()){ LV.state='win'; LV.t=0; playTrack('victory'); banner('MISSION COMPLETE',(LV.boss?LV.boss.bname:'Boss')+' 已被击破',2.2); setTimeout(()=>{ if(LV.state==='win') campResult(true); },1800); }
   }
   if(LV.state==='wbreak' && LV.t>1.8){ LV.state='fight'; LV.wave++; spawnWave(LV.wave); OV.en=Math.min(OV.enMax,OV.en+40); }
   if(LV.state==='clear' && LV.t>2.6){ LV.stage=2; LV.state='intro'; LV.t=0; LV.spawned=0; LV.boss=null; LV.enemies.forEach(e=>scene.remove(e.g)); LV.enemies=[]; setTimeout(()=>{ try{ if(MODE==='level'&&!LV.training&&!LV.tut){ const a=Math.random()*6.28; addPick('crate',rig.position.x+Math.sin(a)*7,rig.position.z+Math.cos(a)*7); } }catch(e){} },2600); banner('BOSS 战',(LV.chap?LV.chap.bname:'Boss')+' 出现了！',2.4); }
@@ -4849,6 +4852,8 @@ const U_NEW={
    if(T>=3.0) backHome(T,3.0,1.0,R,P,D); },end(D){ wpnOff(D); }} };
 Object.keys(U_NEW).forEach(k=>{ const N=U_NEW[k], old=ULTS[k]&&ULTS[k][0]; if(!old) return;
   ULTS[k][0]={name:N.name,cut:[N.name,N.en],cost:old.cost,dur:N.dur,run(T,dt,P,R,D){ N.run(T,dt,P,R,D); },end(D){ try{ N.end(D); }catch(e){} }}; });
+// ================= v2.9.7: 教学战用「整备出击」 =================
+{ const _sc=startCampaign; startCampaign=function(){ const r=_sc.apply(this,arguments); if(FLOW.chap===0) playTrack('select'); return r; }; }
 // ================= v2.9: 角落音量开关（全部静音 / 打开，记住选择） =================
 (function(){ const st=document.createElement('style'); st.textContent=`
 #volBtn{position:fixed;right:calc(max(14px,env(safe-area-inset-right)) + 128px);top:max(14px,env(safe-area-inset-top));

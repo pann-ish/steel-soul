@@ -77,7 +77,8 @@ for (const { file: page, moves, unlockAll } of PAGES) {
   });
   await step('背景音乐能下载并播放', async () => {
     await p.evaluate(() => { initAudio(); playTrack('space'); });
-    await p.waitForFunction(() => MUS.cache.space && MUS.cache.space.duration > 5, null, { timeout: 30000, polling: 200 });
+    // 关卡 space 用的是 cosmos（宇宙空域）这首歌
+    await p.waitForFunction(() => MUS.cache.cosmos && MUS.cache.cosmos.duration > 60 && MUS.cur === 'cosmos', null, { timeout: 30000, polling: 200 });
   });
   await step('新手教学战开打', async () => {
     await caption('新手教学');
