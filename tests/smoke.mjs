@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 const quick = args.includes('--quick'); // 快速模式：只测能打开、能进教学，不放必杀（约 1 分钟）
 const videoDir = args.includes('--video') ? args[args.indexOf('--video') + 1] : null;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.m4a': 'audio/mp4' };
 // 第三方统计/字体加载失败与游戏无关，不算错误
 const IGNORE = [/goatcounter|gc\.zgo\.at/i, /fonts\.(googleapis|gstatic)/i, /Failed to load resource/i, /ServiceWorker|service worker/i];
 
@@ -75,6 +75,11 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     await p.evaluate(() => applyQuality('low'));
     await caption(page + ' 载入完成'); await p.waitForTimeout(1500);
   });
+  await step('背景音乐能下载并播放', async () => {
+    await p.evaluate(() => { initAudio(); playTrack('space'); });
+    // 关卡 space 用的是 cosmos（宇宙空域）这首歌
+    await p.waitForFunction(() => MUS.cache.cosmos && MUS.cache.cosmos.duration > 60 && MUS.cur === 'cosmos', null, { timeout: 30000, polling: 200 });
+  });
   await step('新手教学战开打', async () => {
     await caption('新手教学');
     await p.evaluate(() => startTutorial());
@@ -86,6 +91,37 @@ for (const { file: page, moves, unlockAll } of PAGES) {
   });
   const heroes = await p.evaluate(() => ALLH.slice()).catch(() => []);
   if (heroes.length !== 8) errors.push(`[机体数量] 预期 8 台，实际 ${heroes.length}`);
+  await step('推进冲刺 + 空中悬停 + 觉醒', async () => {
+    await caption('推进 / 觉醒');
+    await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
+    await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
+    // 只检查冲刺有没有启动（场上随机位置的训练机器人可能挡住冲刺距离，不能用移动距离判断）
+    await p.evaluate(() => { window.__dashSeen = false; if (!window.__bdWrapped) { window.__bdWrapped = true; const o = boostDash; boostDash = function () { window.__bdWhy = JSON.stringify({ on: v28On(), busy: busy(), dash: BST.dash, cd: BST.cd, g: BST.g, awk: AWK.t, HM: typeof HM !== 'undefined' && HM.on, ULT: ULT.on, BASIC: BASIC.t, atkT, supT, gT, kickT, comboT }); const r = o.apply(this, arguments); if (BST.dash >= 0) window.__dashSeen = true; return r; }; } });
+    await p.waitForFunction(() => !busy(), null, { timeout: 60000, polling: 100 });   // 等上一个招式（例如教学里的千钻爆发）放完
+    await p.keyboard.press('e');
+    const wait = (what, fn, ms) => p.waitForFunction(fn, null, { timeout: ms, polling: 100 }).catch(async () => { throw new Error(what + ' 超时：' + await p.evaluate(() => JSON.stringify({ dash: BST.dash, cd: BST.cd, g: Math.round(BST.g), busy: busy(), y: +rig.position.y.toFixed(2), hover: BST.hover, state: LV.state, entry: ENTRY.t, why: window.__bdWhy }))); });
+    await wait('冲刺没有启动', () => window.__dashSeen, 20000);
+    await wait('冲刺没有结束', () => BST.dash < 0, 20000);
+    await p.evaluate(() => { rig.position.y = 3; PL.vy = 0; KEYS[' '] = true; });
+    await wait('悬停没有启动', () => BST.hover && THR.grp.visible, 15000);
+    await p.evaluate(() => { KEYS[' '] = false; AWK.g = AWK.max; });
+    await p.keyboard.press('r');
+    const ok = await p.evaluate(() => AWK.t >= 0);
+    if (!ok) throw new Error('觉醒没有启动');
+    await p.evaluate(() => toMenu());
+  });
+  await step('赤焰魂四段徒手普攻', async () => {
+    await caption('赤焰魂普攻');
+    await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
+    await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
+    for (let i = 0; i < 4; i++) {
+      await p.evaluate(i => { BASIC.step = (i + 3) % 4; BASIC.last = clock.elapsedTime; tryBasic(); }, i);
+      const ok = await p.evaluate(i => BASIC.t >= 0 && BASIC.step === i, i);
+      if (!ok) throw new Error(`第 ${i + 1} 段普攻没有打出来`);
+      await p.waitForFunction(() => BASIC.t < 0, null, { timeout: 60000, polling: 100 });
+    }
+    await p.evaluate(() => toMenu());
+  });
   await step(`全解锁开关 = ${unlockAll}`, async () => {
     const v = await p.evaluate(() => UNLOCK_ALL);
     if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);
@@ -96,10 +132,14 @@ for (const { file: page, moves, unlockAll } of PAGES) {
       await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
       for (let i = 0; i < 3; i++) {
         await caption(`${page} · ${name} · 必杀 ${i + 1}/3`);
+        const prog0 = await p.evaluate(() => renderer.info.programs.length);
         const started = await p.evaluate(i => { OV.en = 9999; PL.hp = PL.max; trySlot(i); return busy(); }, i);
         if (!started) throw new Error(`必杀 ${i + 1} 没有放出来`);
         await p.waitForTimeout(400);
         await waitIdle();
+        // 防卡顿：放招时现场编译的着色器不能太多（灯光数量一变会一次编译十几个，手机上会卡）
+        const compiled = await p.evaluate(p0 => renderer.info.programs.length - p0, prog0);
+        if (compiled > 4) throw new Error(`必杀 ${i + 1} 放招时现场编译了 ${compiled} 个着色器，会卡顿`);
       }
       await p.evaluate(() => toMenu());
     });

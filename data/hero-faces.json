@@ -1,0 +1,10 @@
+{
+  "blaze": {"type": "hero", "w": 0.8, "h": 0.74, "d": 0.82, "y": 0.02, "crest": "double", "finLen": 1.25, "finAng": 0.62, "fin": "gold", "jewel": "red", "eyes": "twin", "mouth": "vents", "eye": "#7dff6a", "keep": [], "headMul": 0.9, "padMul": 1.0},
+  "saber": {"type": "horn", "w": 0.6, "h": 0.74, "d": 0.78, "y": 0.04, "crest": "horn", "finLen": 1.5, "finAng": 0.0, "fin": "white", "jewel": "blue", "eyes": "slit", "mouth": "pointed", "eye": "#55e6ff", "keep": [4, 5], "headMul": 0.88, "padMul": 1.15},
+  "goliath": {"type": "heavy", "w": 0.82, "h": 0.66, "d": 0.84, "y": 0.0, "crest": "stub", "finLen": 0.45, "finAng": 1.0, "fin": "gold", "jewel": "red", "eyes": "visor", "mouth": "jaw", "eye": "#ffd23a", "keep": [], "headMul": 0.88, "padMul": 1.15},
+  "shade": {"type": "mono", "w": 0.7, "h": 0.66, "d": 0.82, "y": 0.02, "crest": "blade", "finLen": 0.9, "finAng": 0.0, "fin": "red", "jewel": "dark", "eyes": "mono", "mouth": "pipes", "eye": "#ff2a3a", "keep": [3, 4], "headMul": 0.88, "padMul": 1.15},
+  "volt": {"type": "goggle", "w": 0.64, "h": 0.72, "d": 0.8, "y": 0.04, "crest": "zigzag", "finLen": 1.0, "finAng": 0.7, "fin": "gold", "jewel": "blue", "eyes": "goggle", "mouth": "vents", "eye": "#7af0ff", "keep": [3], "headMul": 0.88, "padMul": 1.15},
+  "lemonwolf": {"type": "wolf", "w": 0.64, "h": 0.68, "d": 0.78, "y": 0.02, "crest": "v", "finLen": 0.75, "finAng": 0.8, "fin": "gold", "jewel": "blue", "eyes": "twin", "mouth": "snout", "eye": "#bff4ff", "keep": [4, 6], "headMul": 0.88, "padMul": 1.15},
+  "junxiang": {"type": "screen", "w": 0.62, "h": 0.7, "d": 0.76, "y": 0.02, "crest": "bulb", "finLen": 0.7, "finAng": 0.55, "fin": "pink", "jewel": "pink", "eyes": "smile", "mouth": "none", "eye": "#ff7ae6", "noEars": true, "keep": [5, 6, 7, 8, 9, 10, 11], "headMul": 0.88, "padMul": 1.15},
+  "yunhong": {"type": "sniper", "w": 0.62, "h": 0.7, "d": 0.78, "y": 0.02, "crest": "v", "finLen": 0.85, "finAng": 0.72, "fin": "white", "jewel": "teal", "eyes": "scope", "mouth": "vents", "eye": "#4fe0c0", "keep": [6, 7], "headMul": 0.88, "padMul": 1.15}
+}
