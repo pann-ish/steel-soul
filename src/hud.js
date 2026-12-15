@@ -16,7 +16,7 @@ const HUD = (function () {
     if (right) { c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x + s, y + h); }
     else { c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w - s, y + h); c.lineTo(x, y + h); }
     c.closePath();
-    const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, rgba(col, .2)); g.addColorStop(1, 'rgba(2,10,22,.55)');
+    const g = c.createLinearGradient(x, y, x, y + h); g.addColorStop(0, 'rgba(4,16,30,.62)'); g.addColorStop(.5, rgba(col, .14)); g.addColorStop(1, 'rgba(2,8,18,.7)');
     c.fillStyle = g; c.fill();
     c.save(); c.clip(); c.fillStyle = rgba(col, .05); for (let yy = y + ((T * 30 * u) % (4 * u)); yy < y + h; yy += 4 * u) c.fillRect(x, yy, w, 1.2 * u); c.restore();
     c.strokeStyle = rgba(col, .85); c.lineWidth = 1.4 * u; c.shadowColor = col; c.shadowBlur = 8 * u; c.stroke(); c.shadowBlur = 0;
@@ -86,7 +86,7 @@ const HUD = (function () {
   // ---- 残弹表 ----
   function ammo(c, W, H, u) {
     if (typeof AMMO === 'undefined') return; const s = AMMO.st, w = AMMO.wp(); if (!s.max) return;
-    const x = 14 * u, y = 96 * u, pw = 15 * u, ph = 14 * u, gap = 4 * u, tw = 128 * u + s.max * (pw + gap);
+    const x = Math.max(14 * u, 62 * W / innerWidth), y = 96 * u, pw = 15 * u, ph = 14 * u, gap = 4 * u, tw = 128 * u + s.max * (pw + gap);
     const col = s.n === 0 ? RED : (w.col || CY);
     panel(c, x - 4 * u, y - 4 * u, tw, ph + 20 * u, u, s.n === 0 ? RED : CY, false);
     txt(c, (LANG === 'en' ? w.en : w.name), x + 2 * u, y + 10 * u, 11 * u, '#e8feff', 'left', false);
