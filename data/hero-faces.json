@@ -6,5 +6,6 @@
   "volt": {"type": "goggle", "w": 0.64, "h": 0.72, "d": 0.8, "y": 0.04, "crest": "zigzag", "finLen": 1.0, "finAng": 0.7, "fin": "gold", "jewel": "blue", "eyes": "goggle", "mouth": "vents", "eye": "#7af0ff", "keep": [3], "headMul": 0.88, "padMul": 1.15},
   "lemonwolf": {"type": "wolf", "w": 0.64, "h": 0.68, "d": 0.78, "y": 0.02, "crest": "v", "finLen": 0.75, "finAng": 0.8, "fin": "gold", "jewel": "blue", "eyes": "twin", "mouth": "snout", "eye": "#bff4ff", "keep": [4, 6], "headMul": 0.88, "padMul": 1.15},
   "junxiang": {"type": "screen", "w": 0.62, "h": 0.7, "d": 0.76, "y": 0.02, "crest": "bulb", "finLen": 0.7, "finAng": 0.55, "fin": "pink", "jewel": "pink", "eyes": "smile", "mouth": "none", "eye": "#ff7ae6", "noEars": true, "keep": [5, 6, 7, 8, 9, 10, 11], "headMul": 0.88, "padMul": 1.15},
-  "yunhong": {"type": "sniper", "w": 0.62, "h": 0.7, "d": 0.78, "y": 0.02, "crest": "v", "finLen": 0.85, "finAng": 0.72, "fin": "white", "jewel": "teal", "eyes": "scope", "mouth": "vents", "eye": "#4fe0c0", "keep": [6, 7], "headMul": 0.88, "padMul": 1.15}
+  "yunhong": {"type": "sniper", "w": 0.62, "h": 0.7, "d": 0.78, "y": 0.02, "crest": "v", "finLen": 0.85, "finAng": 0.72, "fin": "white", "jewel": "teal", "eyes": "scope", "mouth": "vents", "eye": "#4fe0c0", "keep": [6, 7], "headMul": 0.88, "padMul": 1.15},
+  "starguard": {"type": "hero", "w": 0.66, "h": 0.72, "d": 0.8, "y": 0.03, "crest": "trident", "finLen": 1.15, "finAng": 0.5, "fin": "gold", "jewel": "blue", "eyes": "visor", "mouth": "vents", "eye": "#7ad8ff", "keep": [], "headMul": 0.88, "padMul": 1.15}
 }

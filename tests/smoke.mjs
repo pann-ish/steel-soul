@@ -1,4 +1,4 @@
-// 钢魂烈斗 冒烟测试：打开游戏 → 新手教学 → 8 台机体各放一遍 3 个必杀，有任何报错就失败。
+// 钢魂烈斗 冒烟测试：打开游戏 → 新手教学 → 9 台机体各放一遍 3 个必杀，有任何报错就失败。
 // 用法：node tests/smoke.mjs            （测 index.html 和 all.html）
 //       node tests/smoke.mjs --quick         （快速模式，只测能打开、能进教学）
 //       node tests/smoke.mjs --video out/  （顺便录下全过程，每个页面一段 webm）
@@ -90,7 +90,7 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     await p.evaluate(() => endTutorial(false));
   });
   const heroes = await p.evaluate(() => ALLH.slice()).catch(() => []);
-  if (heroes.length !== 8) errors.push(`[机体数量] 预期 8 台，实际 ${heroes.length}`);
+  if (heroes.length !== 9) errors.push(`[机体数量] 预期 9 台，实际 ${heroes.length}`);
   await step('推进冲刺 + 空中悬停 + 觉醒', async () => {
     await caption('推进 / 觉醒');
     await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'space'; setHero('blaze'); startCampaign(); });
