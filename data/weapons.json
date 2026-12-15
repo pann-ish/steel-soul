@@ -1,0 +1,12 @@
+{
+  "_说明": "射击武器和残弹（G 键 / 手机「射击」按钮）。max=弹数，reload=每发自动装填秒数，dmg=伤害，speed=弹速，kind: bolt 光束弹 / shell 爆炸炮弹（splash 范围）/ missile 追踪导弹 / needle 追踪光针 / pierce 贯穿狙击，count=一次射几发，spread=散开角度",
+  "blaze":     { "name": "烈焰肩炮",   "en": "Flame Cannon",   "kind": "shell",   "max": 4, "reload": 3.0, "dmg": 150, "speed": 30, "splash": 4,  "col": "#ff7a2a" },
+  "saber":     { "name": "苍月光束枪", "en": "Crescent Pistol", "kind": "bolt",    "max": 6, "reload": 2.0, "dmg": 95,  "speed": 70, "col": "#55e6ff" },
+  "goliath":   { "name": "重型导弹",   "en": "Heavy Missiles",  "kind": "missile", "max": 3, "reload": 3.5, "dmg": 90,  "speed": 26, "count": 2, "spread": 0.5, "splash": 3, "col": "#ff9a3a" },
+  "shade":     { "name": "影刃手里剑", "en": "Shadow Shuriken", "kind": "bolt",    "max": 8, "reload": 1.5, "dmg": 60,  "speed": 80, "count": 2, "spread": 0.12, "col": "#ff3a4a" },
+  "volt":      { "name": "电光步枪",   "en": "Volt Rifle",      "kind": "bolt",    "max": 6, "reload": 2.2, "dmg": 110, "speed": 75, "col": "#9ff4ff" },
+  "lemonwolf": { "name": "冰晶狙击枪", "en": "Frost Sniper",    "kind": "pierce",  "max": 3, "reload": 3.0, "dmg": 210, "speed": 140, "col": "#bff4ff" },
+  "junxiang":  { "name": "音波弹",     "en": "Sonic Shot",      "kind": "shell",   "max": 5, "reload": 2.0, "dmg": 85,  "speed": 40, "splash": 3,  "col": "#ff4fd8" },
+  "yunhong":   { "name": "追踪光针",   "en": "Homing Needles",  "kind": "needle",  "max": 6, "reload": 2.0, "dmg": 45,  "speed": 30, "count": 3, "spread": 0.45, "col": "#4fe0c0" },
+  "starguard": { "name": "白星光束步枪", "en": "Star Rifle",    "kind": "bolt",    "max": 7, "reload": 2.0, "dmg": 100, "speed": 72, "col": "#4a8aff" }
+}

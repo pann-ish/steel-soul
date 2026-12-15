@@ -122,7 +122,7 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     }
     await p.evaluate(() => toMenu());
   });
-  await step('10 大战场都能载入 + 补给点能回血', async () => {
+  await step('10 大战场都能载入 + 补给点能回血 + 射击残弹', async () => {
     await caption('战场 / 补给点');
     const keys = await p.evaluate(() => Object.keys(STAGES));
     for (const k of keys) {
@@ -136,6 +136,13 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     await p.evaluate(() => { PL.hp = PL.max * .3; PL.inv = 99; rig.position.x = ARENA.DEP.x; rig.position.z = ARENA.DEP.z; });
     await p.waitForFunction(() => PL.hp > PL.max * .5 && ARENA.DEP.cd > 0, null, { timeout: 30000, polling: 100 })
       .catch(async () => { throw new Error('补给点没有回血：' + await p.evaluate(() => JSON.stringify({ hp: PL.hp, cd: ARENA.DEP.cd, x: rig.position.x, z: rig.position.z, dx: ARENA.DEP.x, dz: ARENA.DEP.z }))); });
+    // 射击 + 残弹：打一发少一发，补给点补满，9 台机体都有武器
+    const sh = await p.evaluate(() => { ARENA.DEP.cd = 0; rig.position.x = ARENA.DEP.x + 20; rig.position.z = ARENA.DEP.z; AMMO.refill(); const n0 = AMMO.st.n; AMMO.st.cd = 0; const ok = AMMO.fire(); return { n0, n1: AMMO.st.n, ok, missing: Object.keys(HEROES).filter(k => !AMMO.W[k]) }; });
+    if (!sh.ok || sh.n1 !== sh.n0 - 1) throw new Error('射击没有消耗弹药：' + JSON.stringify(sh));
+    if (sh.missing.length) throw new Error('这些机体没有射击武器：' + sh.missing.join(','));
+    await p.evaluate(() => { AMMO.st.n = 0; rig.position.x = ARENA.DEP.x; rig.position.z = ARENA.DEP.z; });
+    await p.waitForFunction(() => AMMO.st.n === AMMO.st.max && ARENA.DEP.cd > 0, null, { timeout: 30000, polling: 100 })
+      .catch(async () => { throw new Error('补给点没有补满弹药：' + await p.evaluate(() => JSON.stringify(AMMO.st))); });
     await p.evaluate(() => { PL.inv = 0; toMenu(); });
   });
   await step(`全解锁开关 = ${unlockAll}`, async () => {
