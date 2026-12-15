@@ -8,7 +8,7 @@
 // 每台的设定在下面的 STYLE 表里（含颜色，所以留在代码里；纯数值可以以后再搬去 data/）。
 const MECH = (function () {
   const STYLE = {
-    blaze:     { shoulder: 'spike', spikeCol: 'trim', wingCol: [0xc0182a, 0x2a1c1c], knee: true },
+    blaze:     { shoulder: 'spike', spikeCol: 'trim', wingCol: [0x7a0812, 0x141416], knee: true },
     saber:     { chest: 0x2848c8, core: 0x7ad8ff, shoulder: 'fin', back: 'fins', knee: true, feet: 1.2, chestW: 1.08, sub: 0x9aa3b2 },
     goliath:   { chest: 'main', core: 0xffb020, shoulder: 'round', knee: true, feet: 1.35, chestW: 1.14 },
     shade:     { chest: 'main', core: 0xff2a3a, shoulder: 'spike', spikeCol: 'main', back: 'scarf', knee: true, feet: 1.1, main: 0x1c1e24, sub: 0x0e0f12 },
@@ -140,15 +140,88 @@ const MECH = (function () {
   }
 
   // 赤焰魂是另一套骨架：换红金翼、加肩刺
+  // 赤焰魂：照概念图重做（深红 + 黑 + 金，切角胸甲配金色进气口，大切角肩甲，皇冠角，右臂常驻绿光钻头，橙红推进火焰）
+  const BZ = { drill: null, swirl: null };
   function applyBlaze() {
     if (applyBlaze.done) return; applyBlaze.done = 1; const st = STYLE.blaze;
     try {
+      // 颜色：更深的红、黑色骨架、少一点透明漆反光（不会显粉）
+      PAINTS[0].main = 0x7a0812; PAINTS[0].sub = 0x1c1c22; PAINTS[0].trim = 0xe8b830; PAINTS[0].glow = 0xff6a2a;
+      if (!paintIdx) applyPaint(PAINTS[0]);
+      M.main.clearcoat = .18; M.main.clearcoatRoughness = .4; M.main.metalness = .22; M.main.roughness = .44; M.main.envMapIntensity = .35;
       M.wing.color.setHex(st.wingCol[0]); M.wingDark.color.setHex(st.wingCol[1]);
-      [shL, shR].forEach((sh, i) => { const s = i ? 1 : -1; const g = G(sh, s * .15, .3, 0);
-        [[0, .7, .15], [-.22, .48, .11], [.22, .48, .11]].forEach(([z, L, r]) => { const c = add(new THREE.Mesh(new THREE.ConeGeometry(r, L, 4), M.gold || M.trim), g, s * .22, .22, z); c.rotation.set(0, Math.PI / 4, s * -.8); });
-        xshape([[0, 0], [s * .62, .14], [s * .58, -.1], [0, -.14]], .6, M.main, g).position.set(0, .14, 0); });
+      try { [0x1a1a1e, 0x7a0e16, 0x2a2a30, 0x9a1018, 0x111114].forEach((c, i) => scrapMats[i] && scrapMats[i].color.setHex(c)); } catch (e) {}
+      try { M.dpanel.color.setHex(0x163a22); M.dband.color.setHex(0x9dffb4); M.dband.emissive = new THREE.Color(0x1aff5a); M.dband.emissiveIntensity = .55; } catch (e) {}
+      const gold = M.gold || M.trim, red = M.main, blk = M.sub;
+      const gem = new THREE.MeshStandardMaterial({ color: 0x220000, emissive: 0xff3a1a, emissiveIntensity: 2.2, toneMapped: false });
+
+      // ---- 胸：拿掉圆桶胸和圆形核心，换切角胸甲 ----
+      [0, 1, 5, 6, 7, 8, 9].forEach(i => { const o = chest.children[i]; if (o) o.visible = false; });
+      const cg = G(chest, 0, 0, 0); cg.name = 'blazeChest';
+      xshape([[-.96, .98], [.96, .98], [1.1, .62], [.92, .18], [.5, -.22], [-.5, -.22], [-.92, .18], [-1.1, .62]], 1.2, red, cg, .05).position.set(0, 0, -.02);
+      B(1.0, .75, .95, blk, cg, 0, -.45, -.02, 0, 0, 0, .06);
+      [-1, 1].forEach(sd => {
+        const pg = G(cg, sd * .04, 0, .64); pg.rotation.set(-.08, sd * .24, 0);
+        xshape([[0, .92], [sd * .98, .86], [sd * 1.02, .5], [sd * .74, .16], [sd * .06, .22]], .24, red, pg, .035);
+        xshape([[sd * .02, .95], [sd * 1.0, .89], [sd * 1.0, .83], [sd * .02, .88]], .2, gold, pg, .015);
+        // 金色斜进气口 + 黑色格栅
+        const ig = G(pg, sd * .6, .6, .13); ig.rotation.z = -sd * .18;
+        xshape([[-.34, .15], [.34, .15], [.28, -.15], [-.4, -.15]].map(([x, y]) => [x * sd, y]), .08, gold, ig, .015);
+        xshape([[-.28, .1], [.28, .1], [.23, -.1], [-.33, -.1]].map(([x, y]) => [x * sd, y]), .06, M.dark, ig, .005).position.z = .03;
+        for (let k = 0; k < 5; k++) B(.035, .18, .03, gold, ig, sd * (-.22 + k * .1), 0, .07, 0, 0, 0, .005);
+      });
+      // 胸口金色 V 形徽章 + 红色发光宝石
+      const em = G(cg, 0, .3, .84);
+      xshape([[-.36, .28], [-.18, .28], [0, -.02], [.18, .28], [.36, .28], [0, -.36]], .12, gold, em, .02);
+      const g1 = add(new THREE.Mesh(new THREE.OctahedronGeometry(.13), gem), em, 0, .12, .08); g1.scale.set(1, 1.25, .55);
+      // 腰腹：黑色分节腹甲 + 金边
+      for (let r = 0; r < 3; r++) [-1, 1].forEach(sd => B(.36 - r * .04, .16, .14, blk, cg, sd * .21, -.2 - r * .19, .5 - r * .03, 0, 0, 0, .03));
+      for (let r = 0; r < 3; r++) B(.86 - r * .08, .025, .16, gold, cg, 0, -.29 - r * .19, .49 - r * .03);
+      B(.07, .5, .14, gold, cg, 0, -.4, .5, 0, 0, 0, .02);
+      B(1.7, .1, .5, gold, cg, 0, .99, .28, 0, 0, 0, .02);      // 金色领口
+      // 胸前的钻头口移到胸甲表面，不再露出圆盘
+      try { ports.forEach(P => { if (P.g.parent === chest && P.g.position.z > 0) { P.g.position.z = .78; P.g.children.forEach(c => { if (c.isMesh) c.visible = false; }); } }); } catch (e) {}
+
+      // ---- 肩：大切角红肩甲 + 金边 + 黑底 + 金尖角 ----
+      [shL, shR].forEach((sh, i) => { const sd = i ? 1 : -1; const pad = sh.children[0];
+        if (pad) pad.children.forEach(c => { if (c.isMesh) c.visible = false; });
+        const g = G(sh, sd * .1, .2, 0); g.scale.setScalar(.88);
+        const P = q => q.map(([x, y]) => [x * sd, y]);
+        xshape(P([[-.42, .5], [.5, .58], [.74, .2], [.66, -.42], [-.3, -.36]]), 1.08, red, g, .04);
+        xshape(P([[-.44, .56], [.52, .64], [.56, .54], [-.42, .47]]), 1.12, gold, g, .012);
+        xshape(P([[-.28, -.36], [.66, -.42], [.6, -.52], [-.22, -.46]]), 1.0, blk, g, .012);
+        xshape(P([[.08, .16], [.42, .22], [.5, -.12], [.16, -.2]]), 1.12, gold, g, .012);           // 侧面金色徽板
+        const fin = G(g, sd * .18, .58, 0); fin.rotation.z = -sd * .35;
+        xshape(P([[-.12, 0], [.12, 0], [.03, .7]]), .14, gold, fin, .012);
+        const f2 = G(g, sd * .5, .5, 0); f2.rotation.z = -sd * .8;
+        xshape(P([[-.08, 0], [.08, 0], [.02, .42]]), .1, gold, f2, .01);
+      });
       chest.scale.x *= 1.06; shL.scale.x /= 1.06; shR.scale.x /= 1.06; neck.scale.x /= 1.06;
+
+      // 脸：白色面罩换成黑色（概念图是黑脸绿眼）
+      try { const fd = new THREE.MeshStandardMaterial({ color: 0x18181c, metalness: .7, roughness: .35 }); head.traverse(o => { if (o.isMesh && typeof FC_MAT !== 'undefined' && o.material === FC_MAT.white) o.material = fd; }); } catch (e) {}
+      // ---- 右臂：常驻的绿光钻头（放大招时由原来的大钻头接手）----
+      const dg = G(foreR, 0, -.9, 0); dg.rotation.x = Math.PI;
+      const cuff = C(.34, .3, .24, red, dg, 0, -.04, 0, 0, 0, 0, 16); C(.36, .36, .06, gold, dg, 0, .08, 0, 0, 0, 0, 16);
+      const spin = G(dg, 0, .1, 0); const md = miniDrill(1.25, .3); spin.add(md);
+      const sw = new THREE.Mesh(new THREE.TorusGeometry(.32, .025, 6, 40), new THREE.MeshBasicMaterial({ color: 0x5aff8a, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+      sw.rotation.x = Math.PI / 2; spin.add(sw); sw.position.y = .25;
+      const sw2 = sw.clone(); sw2.scale.setScalar(.6); sw2.position.y = .75; spin.add(sw2);
+      BZ.drill = dg; BZ.spin = spin; BZ.sw = [sw, sw2];
+      M.gdrill.emissiveIntensity = 1.2;
+
+      // ---- 推进火焰：青色 → 橙红 ----
+      try { engineLight.color.setHex(0xff7a2a); exhaust.forEach(f => { f.userData.core.material.color.setHex(0xfff0c0); f.userData.disc.material.color.setHex(0xffb060); }); } catch (e) {}
     } catch (e) { console.warn('mech blaze', e); }
+  }
+  function blazeTick(dt) {
+    if (!BZ.drill) return;
+    try {
+      BZ.drill.visible = !(drillSpin.visible && drillSpin.scale.y > .05); if (typeof handR !== 'undefined' && handR.wrist) handR.wrist.visible = !BZ.drill.visible;
+      BZ.spin.rotation.y += dt * 9; const t = performance.now() * .001;
+      BZ.sw.forEach((s, i) => { s.position.y = .1 + ((t * .9 + i * .5) % 1) * 1.1; s.scale.setScalar((1 - (s.position.y - .1) / 1.3) * (i ? .8 : 1.1) + .15); s.material.opacity = .75 * (1 - (s.position.y - .1) / 1.2); });
+      exhaust.forEach(f => f.material.color.setHex(Math.random() < .5 ? 0xff7a2a : 0xffa040));
+    } catch (e) {}
   }
 
   // 新头饰：crescent 月牙角、bull 牛角（由 gundamFace 调用）
@@ -158,6 +231,16 @@ const MECH = (function () {
       const geo = new THREE.ExtrudeGeometry(s, { depth: .04, bevelEnabled: true, bevelThickness: .01, bevelSize: .01, bevelSegments: 1 }); geo.translate(0, 0, -.02);
       const m = add(new THREE.Mesh(geo, fin), g); m.position.copy(base).add(new THREE.Vector3(0, -L * .3, 0)); m.rotation.x = -.25;
       const c = fcBlade(L * .5, W * .1, fin, g); c.position.copy(base); c.rotation.x = -.3;
+      return true;
+    }
+    if (F.crest === 'crown') {
+      // 皇冠角：中间直立尖角 + 两支大 V 角 + 两支小副角 + 两侧耳角
+      const c = fcBlade(L * .62, W * .13, fin, g); c.position.copy(base); c.rotation.x = -.2;
+      [-1, 1].forEach(s => {
+        const b = fcBlade(L, W * .12, fin, g); b.position.copy(base).add(new THREE.Vector3(s * W * .05, 0, 0)); b.rotation.set(-.15, 0, -s * .95);
+        const b2 = fcBlade(L * .55, W * .09, fin, g); b2.position.copy(base).add(new THREE.Vector3(s * W * .1, -H * .03, -.02)); b2.rotation.set(-.1, 0, -s * 1.45);
+        const e = fcBlade(L * .42, W * .09, fin, g); e.position.set(s * W * .5, H * .1, -D * .05); e.rotation.set(-.2, 0, -s * .5);
+      });
       return true;
     }
     if (F.crest === 'bull') {
@@ -173,6 +256,7 @@ const MECH = (function () {
     STYLE, apply, crest,
     late() {
       applyBlaze();
+      const _gt = gradeTick; gradeTick = function (dt) { _gt(dt); blazeTick(Math.min(.1, dt || .016)); };
       const each = (k, h) => apply(h, k);
       Object.keys(STYLE).forEach(k => { if (HEROES[k] && HEROES[k].h) each(k, HEROES[k].h); });
       try { Object.keys(PARTNER_INST).forEach(k => each(k, PARTNER_INST[k])); } catch (e) {}

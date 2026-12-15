@@ -1,5 +1,5 @@
 {
-  "blaze": {"type": "hero", "w": 0.8, "h": 0.74, "d": 0.82, "y": 0.02, "crest": "double", "finLen": 1.25, "finAng": 0.62, "fin": "gold", "jewel": "red", "eyes": "twin", "mouth": "vents", "eye": "#7dff6a", "keep": [], "headMul": 0.9, "padMul": 1.0},
+  "blaze": {"type": "hero", "w": 0.8, "h": 0.74, "d": 0.82, "y": 0.02, "crest": "crown", "finLen": 1.35, "finAng": 0.62, "fin": "gold", "jewel": "red", "eyes": "twin", "mouth": "vents", "eye": "#7dff6a", "keep": [], "headMul": 0.9, "padMul": 1.0},
   "saber": {"type": "horn", "w": 0.6, "h": 0.74, "d": 0.78, "y": 0.04, "crest": "crescent", "finLen": 1.5, "finAng": 0.0, "fin": "white", "jewel": "blue", "eyes": "visor", "mouth": "none", "eye": "#55e6ff", "keep": [4, 5], "headMul": 0.88, "padMul": 1.15},
   "goliath": {"type": "heavy", "w": 0.82, "h": 0.66, "d": 0.84, "y": 0.0, "crest": "stub", "finLen": 0.45, "finAng": 1.0, "fin": "gold", "jewel": "red", "eyes": "visor", "mouth": "jaw", "eye": "#ffd23a", "keep": [], "headMul": 0.88, "padMul": 1.15},
   "shade": {"type": "mono", "w": 0.7, "h": 0.66, "d": 0.82, "y": 0.02, "crest": "blade", "finLen": 0.9, "finAng": 0.0, "fin": "red", "jewel": "dark", "eyes": "mono", "mouth": "pipes", "eye": "#ff2a3a", "keep": [3, 4], "headMul": 0.88, "padMul": 1.15},
