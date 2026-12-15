@@ -8,6 +8,7 @@
   `src/render.js`：渲染光影（高度雾、装甲刻线材质、反射环境、关卡光照、远景光束），关卡光照数值在 `data/stage-looks.json`。
   `src/mechs.js`：机体外装甲（胸甲、肩甲、背部、膝甲、比例、新头饰），每台的设定在文件里的 `STYLE` 表。
   `src/stages.js`：10 大战场的远景布景、场内掩体（会挡人挡镜头）、补给整备点；名字、掩体摆放、补给点位置在 `data/arenas.json`。
+  `src/vfx.js`：战斗特效（拉丝火花、硝烟、枪口闪光、冲击波球壳、地面焦痕、受伤红屏、冲刺音爆环、落地扬尘、觉醒光柱、低血量冒烟），用对象池，手机减量。
 - **不要创建或修改 `all.html`**：全解锁版由 `tools/build.mjs` 从 `index.html` 自动生成（只改 manifest、标题和 `UNLOCK_ALL`）。
   如果改了 index.html 里这三行，要同步修改 `tools/build.mjs` 里的 `ALL_EDITS`。
 - **版本号只写在 `package.json` 的 `version`**。`sw.js` 的 `VERSION` 由构建自动填写，不要手改。发新版本时改 `package.json` 的 version，并更新 README 的版本徽章。

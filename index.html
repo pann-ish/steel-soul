@@ -1867,6 +1867,7 @@ function addm(c,o={}){ return new THREE.MeshBasicMaterial(Object.assign({color:c
 /*__SRC__("render")*/
 /*__SRC__("mechs")*/
 /*__SRC__("stages")*/
+/*__SRC__("vfx")*/
 
 // ---------- generic humanoid rig ----------
 function buildHero(cfg,parent){
@@ -6088,6 +6089,7 @@ VPOSE[K]=(P,T)=>{ const k=Math.min(1,T/.4); Object.assign(P,{stance:.35,rUp:-3.0
 try{ RENDER.late(); }catch(err){ console.warn(err); }
 try{ MECH.late(); }catch(err){ console.warn(err); }
 try{ ARENA.late(); }catch(err){ console.warn(err); }
+try{ VFX.late(); }catch(err){ console.warn(err); }
 </script>
 <script data-goatcounter="https://steelsoul.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
