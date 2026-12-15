@@ -9,6 +9,7 @@
 | --- | --- | --- |
 | `chapters.json` | 10 章战役：章节名、场地、Boss、杂兵波次（`waves`：`["敌人类型", 数量]`）、剧情对白、通关文字 | `CHAPTERS` |
 | `stages.json` | 关卡场地（太空、熔岩、竞技场…）的外观设定 | `STAGES` |
+| `stage-looks.json` | 每个关卡的光照和大气：反射环境颜色、天光 / 主光 / 轮廓光、曝光、高度雾、远景光束（字段说明写在文件里的 `_说明`） | `LOOKS`（在 `src/render.js` 里） |
 | `enemies.json` | 杂兵类型：名字、体型 `sc`、血量 `hp`、速度 `spd`、伤害 `dmg`、出手前摇 `wind`、攻击间隔 `cd`、碰撞半径 `r` | `ETYPE` |
 | `blaze-move-cost.json` | 赤焰魂各招式的能量消耗 | `COST` |
 | `ult-price.json` | 极必杀 / 奥义的解锁价格（币） | `ULT_PRICE` |

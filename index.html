@@ -1864,6 +1864,7 @@ const Yv=new THREE.Vector3(0,1,0);
 function pm(c,o={}){ return new THREE.MeshPhysicalMaterial(Object.assign({color:c,metalness:.6,roughness:.4,clearcoat:.4,bumpMap:wearTex,bumpScale:.004,side:THREE.DoubleSide,emissive:0xffffff,emissiveIntensity:0},o)); }
 function gm(c){ return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2.2,toneMapped:false}); }
 function addm(c,o={}){ return new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide},o)); }
+/*__SRC__("render")*/
 
 // ---------- generic humanoid rig ----------
 function buildHero(cfg,parent){
@@ -6081,6 +6082,7 @@ IDLE[K]=(P,t,b)=>{ Object.assign(P,{stance:.2,crouch:.08,lean:.05,rUp:-.4,rEl:-.
 GAIT[K]=(P,s,a)=>{ P.lean=.2*a; P.rUp=-.4+s*.25*a; P.rEl=-.6; P.lUp=-.7; P.lEl=-1.2; };
 VPOSE[K]=(P,T)=>{ const k=Math.min(1,T/.4); Object.assign(P,{stance:.35,rUp:-3.0*k,rEl:-.1,rShZ:.2*k,lUp:-.5,lEl:-1.3,lShZ:-.3,proud:.25*k,headX:-.3*k}); };
 })();
+try{ RENDER.late(); }catch(err){ console.warn(err); }
 </script>
 <script data-goatcounter="https://steelsoul.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
