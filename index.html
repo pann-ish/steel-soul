@@ -1865,6 +1865,7 @@ function pm(c,o={}){ return new THREE.MeshPhysicalMaterial(Object.assign({color:
 function gm(c){ return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2.2,toneMapped:false}); }
 function addm(c,o={}){ return new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide},o)); }
 /*__SRC__("render")*/
+/*__SRC__("mechs")*/
 
 // ---------- generic humanoid rig ----------
 function buildHero(cfg,parent){
@@ -4646,6 +4647,7 @@ function gundamFace(hd,k,mats){ if(!hd||hd.userData.gface) return; const F=FACES
   if(F.crest==='blade'){ const b=fcBlade(L,W*.12,fin,g); b.position.set(0,H*.44,D*.16); b.rotation.x=-.5; }
   if(F.crest==='zigzag') [-1,1].forEach(s=>{ const z=G(g,s*W*.06,H*.33,D*.48); z.rotation.z=-s*a; [[0,0,.0],[1,.36,.5],[2,.62,-.5]].forEach(([i,y,r])=>{ const b=fcBlade(L*.42,W*.09,fin,z); b.position.set(i===1?W*.05*s*0:0,L*y,0); b.rotation.z=r*s; }); });
   if(F.crest==='trident'){ const c=fcBlade(L*.85,W*.11,fin,g); c.position.copy(base); c.rotation.x=-.55; [-1,1].forEach(s=>{ const b=fcBlade(L,W*.09,fin,g); b.position.copy(base).add(new THREE.Vector3(s*W*.08,-H*.04,-.02)); b.rotation.set(-.7,0,-s*a); }); }
+  if(typeof MECH!=='undefined') MECH.crest(F,g,fin,W,H,D,L,base);
   if(F.crest==='bulb') [-1,1].forEach(s=>{ const st=C(.02,.02,L*.6,dark,g,s*W*.2,H*.42,0,0,0,-s*a); const bl=S(W*.06,eye,g,s*(W*.2+Math.sin(a)*L*.3),H*.42+Math.cos(a)*L*.3,0); });
   // 太阳穴机炮
   if(F.type!=='screen') [-1,1].forEach(s=>C(.026,.026,.1,dark,g,s*W*.31,H*.13,D*.44,Math.PI/2,0,0,10));
@@ -6083,6 +6085,7 @@ GAIT[K]=(P,s,a)=>{ P.lean=.2*a; P.rUp=-.4+s*.25*a; P.rEl=-.6; P.lUp=-.7; P.lEl=-
 VPOSE[K]=(P,T)=>{ const k=Math.min(1,T/.4); Object.assign(P,{stance:.35,rUp:-3.0*k,rEl:-.1,rShZ:.2*k,lUp:-.5,lEl:-1.3,lShZ:-.3,proud:.25*k,headX:-.3*k}); };
 })();
 try{ RENDER.late(); }catch(err){ console.warn(err); }
+try{ MECH.late(); }catch(err){ console.warn(err); }
 </script>
 <script data-goatcounter="https://steelsoul.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>

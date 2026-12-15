@@ -6,6 +6,7 @@
 - 改数值、文字优先改 `data/`；数据表里不能放函数（含函数的表仍留在 `index.html`）。
 - 新写的大块代码放 `src/*.js`，在 `index.html` 里用 `/*__SRC__("文件名")*/` 占位，构建时填回去（先填代码再填数据，所以 `src/` 里也能用 `__DATA__`）。
   `src/render.js`：渲染光影（高度雾、装甲刻线材质、反射环境、关卡光照、远景光束），关卡光照数值在 `data/stage-looks.json`。
+  `src/mechs.js`：机体外装甲（胸甲、肩甲、背部、膝甲、比例、新头饰），每台的设定在文件里的 `STYLE` 表。
 - **不要创建或修改 `all.html`**：全解锁版由 `tools/build.mjs` 从 `index.html` 自动生成（只改 manifest、标题和 `UNLOCK_ALL`）。
   如果改了 index.html 里这三行，要同步修改 `tools/build.mjs` 里的 `ALL_EDITS`。
 - **版本号只写在 `package.json` 的 `version`**。`sw.js` 的 `VERSION` 由构建自动填写，不要手改。发新版本时改 `package.json` 的 version，并更新 README 的版本徽章。
