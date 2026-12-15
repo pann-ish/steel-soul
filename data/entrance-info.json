@@ -6,5 +6,6 @@
   "volt": {"bg":"thunder","c1":"#3a8aff","c2":"#c8f4ff","line":"雷霆万钧，审判降临！"},
   "lemonwolf": {"bg":"ice","c1":"#7ad8ff","c2":"#f0fbff","line":"冰原之牙，绝不放过猎物。"},
   "junxiang": {"bg":"party","c1":"#ff4fd8","c2":"#ffd23a","line":"嗨！今天也一起嗨翻全场！"},
-  "yunhong": {"bg":"quiet","c1":"#2ac8a8","c2":"#ff3a3a","line":"……其实，我还有话要说。"}
+  "yunhong": {"bg":"quiet","c1":"#2ac8a8","c2":"#ff3a3a","line":"……其实，我还有话要说。"},
+  "starguard": {"bg":"space","c1":"#4a8aff","c2":"#ff5ab4","line":"举起星盾，守护到最后一刻。"}
 }

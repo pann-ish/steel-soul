@@ -9,6 +9,9 @@
 | --- | --- | --- |
 | `chapters.json` | 10 章战役：章节名、场地、Boss、杂兵波次（`waves`：`["敌人类型", 数量]`）、剧情对白、通关文字 | `CHAPTERS` |
 | `stages.json` | 关卡场地（太空、熔岩、竞技场…）的外观设定 | `STAGES` |
+| `arenas.json` | 10 大战场：关卡选择顺序、每关名字 / 英文名 / 说明、远景布景、场内掩体摆放、补给整备点名字和位置；新关卡（铁壁宇宙防线、星海舰队会战区、黄金沙海遗迹）的完整设定 | `DATA`（在 `src/stages.js` 里） |
+| `stage-looks.json` | 每个关卡的光照和大气：反射环境颜色、天光 / 主光 / 轮廓光、曝光、高度雾、远景光束（字段说明写在文件里的 `_说明`） | `LOOKS`（在 `src/render.js` 里） |
+| `weapons.json` | 每台机体的射击武器（G 键）：名字、弹数 `max`、每发装填秒数 `reload`、伤害、弹速、弹种 `kind`（光束弹 / 炮弹 / 导弹 / 光针 / 狙击）、一次几发、爆炸范围、颜色 | `W`（在 `src/ammo.js` 里） |
 | `enemies.json` | 杂兵类型：名字、体型 `sc`、血量 `hp`、速度 `spd`、伤害 `dmg`、出手前摇 `wind`、攻击间隔 `cd`、碰撞半径 `r` | `ETYPE` |
 | `blaze-move-cost.json` | 赤焰魂各招式的能量消耗 | `COST` |
 | `ult-price.json` | 极必杀 / 奥义的解锁价格（币） | `ULT_PRICE` |

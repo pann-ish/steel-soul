@@ -6,5 +6,6 @@
   "volt": {"h": 6.8, "back": -1.05, "w": 0.45},
   "lemonwolf": {"h": 6.4, "back": -0.95, "w": 0.36},
   "junxiang": {"h": 6.4, "back": -1.0, "w": 0.38},
-  "yunhong": {"h": 6.5, "back": -0.9, "w": 0.36}
+  "yunhong": {"h": 6.5, "back": -0.9, "w": 0.36},
+  "starguard": {"h": 6.4, "back": -0.95, "w": 0.4}
 }

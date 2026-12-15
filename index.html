@@ -1864,6 +1864,12 @@ const Yv=new THREE.Vector3(0,1,0);
 function pm(c,o={}){ return new THREE.MeshPhysicalMaterial(Object.assign({color:c,metalness:.6,roughness:.4,clearcoat:.4,bumpMap:wearTex,bumpScale:.004,side:THREE.DoubleSide,emissive:0xffffff,emissiveIntensity:0},o)); }
 function gm(c){ return new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2.2,toneMapped:false}); }
 function addm(c,o={}){ return new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide},o)); }
+/*__SRC__("render")*/
+/*__SRC__("mechs")*/
+/*__SRC__("stages")*/
+/*__SRC__("vfx")*/
+/*__SRC__("ammo")*/
+/*__SRC__("hud")*/
 
 // ---------- generic humanoid rig ----------
 function buildHero(cfg,parent){
@@ -2610,11 +2616,101 @@ HEROES.yunhong={name:'阿兰峥',en:'ALANZHENG',title:'静音社牛机',col:'#4f
       if(cross(T,dt,5.2)) bubble('……（不好意思）',headW(h).add(new THREE.Vector3(0,1.1,0)),new THREE.Vector3(0,.25,0),{bg:'#3a4450',fg:'#cfeee8',s:.8,life:1.4}); }
   },end(h,D){ if(D.cone) scene.remove(D.cone); h.ext.awake=0; h.root.scale.setScalar(1); }},
  ]};
-(function(){ ['saber','goliath','shade','volt','lemonwolf','junxiang','yunhong'].forEach(k=>{ const c=HEROES[k]&&HEROES[k].cfg; if(c&&!c._slim){ c._slim=1; c.Lt=(c.Lt||1.08)*1.17; c.Ls=(c.Ls||1.12)*1.17; c.bulk=(c.bulk||1)*.87; } }); })();
-['junxiang','yunhong'].forEach(k=>{ HEROES[k].h=buildHero(HEROES[k].cfg,rig); });
+// ================= 9. 白星 · 光盾卫士（步枪 + 大盾 + 光束剑 + 重炮 + 流星锤） =================
+const SG_BEAM=0xff5ab4, SG_BLUE=0x7ad8ff;
+function sgMuzzle(h){ return h.ext.muzzle.getWorldPosition(new THREE.Vector3()); }
+function sgHold(h){ h.ext.saberT=.25; }
+function sgSaber(h,on){ h.ext.saberT=on?.25:0; }
+HEROES.starguard={name:'白星',en:'STARGUARD',title:'光盾卫士',col:'#4a8aff',
+ cfg:{Lt:1.12,Ls:1.16,bulk:.96,headScale:1.18,
+  mats:()=>({main:pm(0xeef1f6,{metalness:.45,roughness:.32,clearcoat:.8}),sub:pm(0x2448a8,{metalness:.6,roughness:.3,clearcoat:.6}),trim:pm(0xf2c230,{metalness:.85,roughness:.25}),glow:gm(SG_BLUE)}),
+  decorate(h){ const m=h.m, e=h.ext;
+    const red=pm(0xd8323a,{metalness:.5,roughness:.3,clearcoat:.6}), dark=pm(0x3a3e46,{metalness:.8,roughness:.35});
+    e.red=red;
+    // 深蓝胸甲 + 金色散热口
+    plate(.95,.62,0,1.5,m.sub,h.chest,0,.36,0,.95,.72); { const tor=h.chest.children.find(o=>o.isMesh&&o.material===m.main); if(tor) tor.material=m.sub; } B(.5,.12,.32,m.sub,h.chest,0,.02,.48,0,0,0,.04);
+    [-1,1].forEach(s=>{ B(.26,.16,.06,m.trim,h.chest,s*.24,.48,.68,0,0,0,.02); for(let i=0;i<3;i++) B(.22,.02,.02,dark,h.chest,s*.24,.43+i*.05,.71,0,0,0,.004); });
+    // 红色腰甲 + 白色前裙甲
+    B(.78,.26,.62,red,h.hips,0,.08,.02,0,0,0,.05);
+    [-1,1].forEach(s=>{ B(.34,.42,.1,m.main,h.hips,s*.22,-.22,.34,-.15,0,0,.03); B(.12,.1,.02,m.trim,h.hips,s*.22,-.12,.4,-.15,0,0,.01); });
+    // 背包 + 两把光束剑柄
+    B(.62,.72,.32,m.main,h.chest,0,.42,-.72,0,0,0,.05);
+    [-1,1].forEach(s=>{ C(.05,.05,.42,dark,h.chest,s*.2,.95,-.82,-.25,0,0,10); C(.07,.07,.06,m.trim,h.chest,s*.2,.74,-.77,-.25,0,0,10); });
+    // 左肩星形徽章（原创五角星）
+    const star=new THREE.Shape(); for(let i=0;i<10;i++){ const r=i%2?.045:.11, a=i/10*Math.PI*2+Math.PI/2; star[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r); }
+    const sm=new THREE.Mesh(new THREE.ShapeGeometry(star),m.trim); add(sm,h.arms[0].pad,-.3,-.1,0,0,-Math.PI/2,0);
+    // 左前臂大盾：白底红框 + 金星
+    const sh=G(h.arms[0].fore,-.3,-.45,.1); sh.rotation.set(0,1.05,0); e.shield=sh;
+    B(.08,1.55,.86,m.main,sh,0,0,0,0,0,0,.03); B(.09,1.62,.08,red,sh,0,0,.45,0,0,0,.02); B(.09,1.62,.08,red,sh,0,0,-.45,0,0,0,.02); B(.09,.08,.9,red,sh,0,.8,0,0,0,0,.02);
+    const st2=new THREE.Mesh(new THREE.ShapeGeometry(star),m.trim); st2.scale.setScalar(1.8); add(st2,sh,-.05,.25,0,0,-Math.PI/2,0);
+    // 右手光束步枪
+    const rf=G(h.arms[1].hand,0,-.14,.05); e.rifle=rf;
+    B(.16,.24,1.05,dark,rf,0,0,.25,0,0,0,.03); C(.05,.06,.6,dark,rf,0,.03,.98,Math.PI/2,0,0,10); B(.06,.16,.08,dark,rf,0,-.18,.05,0,0,0,.01);
+    B(.08,.08,.32,m.trim,rf,0,.17,.3,0,0,0,.01); C(.07,.07,.04,gm(SG_BEAM),rf,0,.03,1.28,Math.PI/2,0,0,12);
+    e.muzzle=G(rf,0,.03,1.32);
+    // 右手光束剑（平时收起）
+    const sb=G(h.arms[1].hand,0,-.12,.05); sb.rotation.x=Math.PI/2; e.saber=sb; sb.visible=false;
+    C(.05,.05,.36,m.main,sb,0,-.1,0,0,0,0,10);
+    const core=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,2.6,10),addm(0xffffff)); core.position.y=1.4; sb.add(core);
+    const gl=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,2.7,14),addm(SG_BEAM,{opacity:.55})); gl.position.y=1.4; sb.add(gl);
+    // 脚踝红色装甲
+    h.legs&&h.legs.forEach&&h.legs.forEach(l=>{ const f=l.foot||l.shin; if(f) B(.4,.14,.62,red,f,0,-.04,.12,0,0,0,.03); });
+  },
+  idle(P,t){ P.rUp=-.35; P.rEl=-.55; P.rShZ=.08; P.lUp=-.55; P.lEl=-1.25; P.lShZ=-.25; P.headX=.06; P.crouch=.06; P.stance=.12; P.lean=.04;
+    P.headY=Math.sin(t*.6)*.12; },
+  tick(h,dt,t){ const e=h.ext; e.saberT=Math.max(0,(e.saberT||0)-dt); const on=e.saberT>0; e.saber.visible=on; e.rifle.visible=!on; }
+ },
+ moves:[
+  {name:'星光步枪·三连射',cut:['星光步枪·三连射','STAR RIFLE TRIPLE SHOT'],cost:40,dur:2.4,run(T,dt,P,h,D){
+    if(cross(T,dt,1e-4)){ setShot(1.25,1.4,11,'mid',{dth:.06}); sgSaber(h,false); }
+    const k=ease(Math.min(1,T/.35)); P.rUp=lerp(-.35,-1.55,k); P.rEl=lerp(-.55,0,k); P.lUp=lerp(-.55,-1.25,k); P.lEl=-1.3; P.crouch=.18; P.stance=.25; P.lean=.06;
+    [.55,.85,1.15].forEach((t,i)=>{ if(cross(T,dt,t)){ const a=sgMuzzle(h); beamTo(a,tgtWorld(),SG_BEAM,i===2?.32:.2,.28); emit(a,rigDir(0,0,1),10,.3,0xffffff); ringFX(a,SG_BEAM,.35,a.y,.25,.05);
+      strike(i===2?180:95,i===2?6:2,i===2); impact3D(tgtWorld(),i===2,SG_BEAM); camKick=Math.max(camKick,.6+i*.3); P.rEl=-.25; if(AC){ SFX.zap&&SFX.zap(.6); } } });
+    if(cross(T,dt,1.15)) setHitShot(1.3);
+    if(T>1.9){ const r=ease(Math.min(1,(T-1.9)/.5)); P.rUp=lerp(-1.55,-.35,r); P.rEl=lerp(0,-.55,r); }
+  }},
+  {name:'重炮轰击',cut:['重炮轰击','HEAVY CANNON BLAST'],cost:70,dur:3.1,run(T,dt,P,h,D){
+    if(cross(T,dt,1e-4)){ setShot(.75,1.45,9,'mech',{dth:.08});
+      const g=G(h.chest,.62,.95,-.05); D.baz=g; g.scale.setScalar(.01);
+      const tube=pm(0x3d4a5e,{metalness:.8,roughness:.3}); C(.26,.26,2.6,tube,g,0,0,.35,Math.PI/2,0,0,18); C(.32,.26,.4,tube,g,0,0,1.6,Math.PI/2,0,0,18);
+      B(.2,.4,.3,tube,g,0,-.36,.2,0,0,0,.03); C(.27,.27,.08,h.m.trim,g,0,0,-.95,Math.PI/2,0,0,18); D.mz=G(g,0,0,1.85); if(AC) SFX.clank&&SFX.clank(); }
+    if(D.baz) D.baz.scale.setScalar(Math.min(1,D.baz.scale.x+dt*4));
+    P.rUp=-2.4; P.rEl=-1.3; P.rShZ=.35; P.lUp=-1.1; P.lEl=-1.5; P.crouch=.3; P.stance=.4; P.lean=.12; P.headY=-.1;
+    if(T>.6&&T<1.2&&Math.random()<.5) emit(D.mz.getWorldPosition(new THREE.Vector3()),Yv,2,.1,0xffc060);
+    if(cross(T,dt,1.2)){ const a=D.mz.getWorldPosition(new THREE.Vector3()), b=tgtWorld(); emit(a,rigDir(0,0,1),30,.45,0xffc060); emit(rigW(0,3.5,-2),rigDir(0,.2,-1),24,.35,0xbbbbbb); camKick=1.6; P.lean=-.25; if(AC) SFX.boom(1.1);
+      const sh=new THREE.Group(); const body=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.9,12),pm(0x6a7a3a,{metalness:.7})); body.rotation.x=Math.PI/2; sh.add(body);
+      const nose=new THREE.Mesh(new THREE.ConeGeometry(.22,.5,12),pm(0xd8a030,{metalness:.9})); nose.rotation.x=Math.PI/2; nose.position.z=.7; sh.add(nose);
+      const fl=new THREE.Mesh(new THREE.ConeGeometry(.25,1.4,10),addm(0xffa040,{opacity:.85})); fl.rotation.x=-Math.PI/2; fl.position.z=-1.1; sh.add(fl);
+      sh.position.copy(a); sh.lookAt(b); scene.add(sh); D.shell=sh; D.sa=a; D.sb=b; D.st=0; setShot(1.0,1.35,14,'hitmid',{dth:.06}); }
+    if(D.shell){ D.st+=dt; const k=Math.min(1,D.st/.38); D.shell.position.lerpVectors(D.sa,D.sb,k); if(Math.random()<.9) emitGas&&emitGas(D.shell.position.clone(),rigDir(0,.1,-1));
+      if(k>=1){ scene.remove(D.shell); D.shell=null; megaBoom(D.sb,0xffa040,1.1); strike(430,16,true); hitStop=.12; camKick=2.4; impactFrame('#ffa040','轰！'); } }
+    if(T>2.4&&D.baz) D.baz.scale.setScalar(Math.max(.01,1-(T-2.4)*2.2));
+  },end(h,D){ if(D.baz){ h.chest.remove(D.baz); D.baz=null; } if(D.shell){ scene.remove(D.shell); D.shell=null; } }},
+  {name:'盾击·光刃三连斩',cut:['盾击·光刃三连斩','SHIELD RUSH · TRIPLE SABER'],cost:120,dur:4.3,run(T,dt,P,h,D){ const reach=Math.max(2.4,TGT-2.6);
+    if(cross(T,dt,1e-4)){ setShot(1.35,1.4,12,'mid',{dth:.06}); D.z=0; }
+    if(T<.5){ const k=ease(T/.5); P.lUp=lerp(-.55,-1.5,k); P.lEl=lerp(-1.25,-.35,k); P.lShZ=-.1; P.crouch=.35*k; P.lean=.3*k; P.rUp=-.4; P.rEl=-.6; }
+    if(T>=.5&&T<.8){ const k=ease((T-.5)/.3); h.root.position.z=reach*k; P.lUp=-1.5; P.lEl=-.2; P.lean=.42; P.crouch=.3; if(Math.random()<.8) emit(rigW(0,2.5,h.root.position.z-1),rigDir(0,.1,-1),3,.25,SG_BLUE); }
+    if(cross(T,dt,.5)&&AC) SFX.whoosh(.4,true,.9);
+    if(cross(T,dt,.8)){ strike(170,12,true); hitStop=.1; camKick=1.8; HSFX.punch&&HSFX.punch(1); impact3D(tgtWorld(),true,0xffffff); ringFX(tgtWorld(),0xffd23a,1.2,tgtWorld().y,.35,.1); setShot(1.0,1.35,10,'hitmid',{dth:.08}); }
+    if(cross(T,dt,1.05)){ sgSaber(h,true); emit(handW(h,1),Yv,20,.3,SG_BEAM); if(AC) SFX.zap&&SFX.zap(.5); }
+    if(T>=.8&&T<3.4) h.root.position.z=reach;
+    if(T>=1.05&&T<3.8) sgHold(h);
+    const sl=[[1.35,-1],[1.85,1],[2.45,0]];
+    if(T>=1.05&&T<3.0){ let ph=0; sl.forEach(([t])=>{ if(T>=t-.3) ph++; }); const s=ph%2?1:-1, big=ph>=3;
+      const q=Math.min(1,Math.max(0,(T-(sl[Math.min(2,ph-1)]||[1.05])[0]+.3)/.3));
+      if(big){ P.rUp=lerp(-2.9,-.9,ease(q)); P.rEl=-.15; P.rShZ=0; P.crouch=lerp(.1,.45,ease(q)); P.waistY=0; }
+      else { P.rUp=-1.45; P.rEl=-.2; P.rShZ=s*lerp(-.9,.9,ease(q)); P.waistY=s*lerp(-.5,.5,ease(q)); P.crouch=.25; }
+      P.lUp=-1.2; P.lEl=-1.2; P.lean=.25; }
+    sl.forEach(([t,r],i)=>{ if(cross(T,dt,t)){ const big=i===2; const c=tgtWorld(); slashArc(c,SG_BEAM,big?Math.PI/2:(r>0?.4:-.4),big?3.4:2.6); slashLine(c,big?9:7,0xffffff,.5,big?.3:.18);
+      strike(big?320:150,big?14:5,big); hitStop=big?.16:.06; camKick=big?2.6:1.2; if(big){ slowMo(.5); impactFrame('#ff5ab4','三连斩！'); setShot(1.57,1.3,13,'mid',{dth:.06}); } if(AC) SFX.whoosh(.3,true,big?1:.7); } });
+    if(T>=3.4){ const k=ease(Math.min(1,(T-3.4)/.7)); h.root.position.z=lerp(reach,0,k); P.crouch=.1; P.rUp=-.35; P.rEl=-.55; P.rShZ=0; P.waistY=0; }
+  },end(h,D){ sgSaber(h,false); h.root.position.z=0; }},
+ ]};
+(function(){ ['saber','goliath','shade','volt','lemonwolf','junxiang','yunhong','starguard'].forEach(k=>{ const c=HEROES[k]&&HEROES[k].cfg; if(c&&!c._slim){ c._slim=1; c.Lt=(c.Lt||1.08)*1.17; c.Ls=(c.Ls||1.12)*1.17; c.bulk=(c.bulk||1)*.87; } }); })();
+['junxiang','yunhong','starguard'].forEach(k=>{ HEROES[k].h=buildHero(HEROES[k].cfg,rig); });
 
 HEROES.blaze={name:'赤焰魂',en:'BLAZE-01',title:'钻头机甲',col:'#ff6a3a',moves:[{name:'烈焰飞踢'},{name:'螺旋钻击'},{name:'千钻爆发'},{name:'天穿巨钻'}]};
-const ROSTER=['blaze','saber','goliath','shade','volt','lemonwolf'];
+const ROSTER=['blaze','saber','goliath','shade','volt','lemonwolf','starguard'];
 const HIDDEN=['junxiang','yunhong'], ALLH=[...ROSTER,...HIDDEN];
 const HIDDEN_RULE={junxiang:{hint:'通关闯关模式 1 次即可解锁',ok:()=>SAVE.wins>=1},yunhong:{hint:'收集 10 个机器人模型即可解锁',ok:()=>figCount()>=10}};
 function heroUnlocked(k){ return !HIDDEN.includes(k)||UNLOCK_ALL||(SAVE.unl||[]).includes(k); }
@@ -2962,7 +3058,7 @@ const WX=(()=>{ const n=1500, p=new Float32Array(n*3); for(let i=0;i<n;i++) p.se
   const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.85,depthWrite:false})); m.visible=false; m.frustumCulled=false; scene.add(m); return {m,p,n,g}; })();
 function wxTick(dt){ const st=STAGES[STAGE]; const on=!!st.weather; WX.m.visible=on; if(!on) return;
   const P=WX.p, c=target, w=st.weather, mat=WX.m.material;
-  const cfg={snow:[0xffffff,.16,-2.2,1,1],rain:[0xb8c8ff,.07,-26,0,1],ember:[0xff7a2a,.14,2.6,.6,0],motes:[0xb070ff,.1,.35,.4,0],confetti:[0xff7ae6,.16,-1.6,1.4,0]}[w];
+  const cfg={snow:[0xffffff,.16,-2.2,1,1],rain:[0xb8c8ff,.07,-26,0,1],ember:[0xff7a2a,.14,2.6,.6,0],motes:[0xb070ff,.1,.35,.4,0],confetti:[0xff7ae6,.16,-1.6,1.4,0],sand:[0xe8c080,.11,-1.2,6,1]}[w];
   mat.color.setHex(cfg[0]); mat.size=cfg[1]; mat.blending=cfg[4]?THREE.NormalBlending:THREE.AdditiveBlending;
   const t=clock.elapsedTime; Math.max(1,Math.round(Q.fx*0+1));
   for(let i=0;i<WX.n;i++){ let x=P[i*3],y=P[i*3+1],z=P[i*3+2];
@@ -3914,6 +4010,16 @@ const FOURTH={
   yunhong:{d:.72,h:.38,lg:.9,area:'one',dmg:160,shout:'……够了。',pose(P,q){ L(P,'rUp',-1.57,q); L(P,'rEl',0,q); L(P,'lean',.3,q); L(P,'crouch',.25,q); HEROES.yunhong.h.ext.awake=q*.8; },
     fx(p){ ringFX(p,0xff2a2a,1.2,p.y,.5,.1); bubble('……够了。',p.clone().add(new THREE.Vector3(0,1.4,0)),new THREE.Vector3(0,.4,0),{bg:'#ff2a2a',fg:'#fff',s:1,life:1}); }},
 };
+// ---- 白星：普攻四段（步枪 → 盾击 → 光剑跳斩 → 星光贯穿） ----
+BASIC_SET.starguard=[
+  {d:.4,h:.15,lg:1,area:'one',dmg:45,pose(P,q){ P.rUp=lerp(-.4,-1.5,q); P.rEl=lerp(-.5,0,q); L(P,'lean',.12,q); P.lUp=-.8; P.lEl=-1.3; },
+   fx(p){ const h=HEROES.starguard.h; beamLine(sgMuzzle(h),p,SG_BEAM,.12,.14); emit(sgMuzzle(h),Yv,6,.2,0xffffff); if(AC) SFX.zap&&SFX.zap(.4); }},
+  {d:.42,h:.16,lg:.9,area:'one',dmg:55,pose(P,q){ P.lUp=lerp(-.6,-1.55,q); P.lEl=lerp(-1.3,-.2,q); P.lShZ=-.1; L(P,'waistY',.5,q); L(P,'lean',.3,q); P.rUp=-.5; P.rEl=-.7; },
+   fx(p){ ringFX(p,0xffd23a,.9,p.y,.3,.08); impact3D(p,false,0xffffff); if(AC) HSFX.punch&&HSFX.punch(.9); }},
+  {d:.65,h:.36,lg:1,area:'line',dmg:95,jump:2.0,pose(P,q,T){ sgHold(HEROES.starguard.h); const up=T<.36; P.rUp=up?lerp(-.5,-3.0,Math.min(1,T/.22)):lerp(-3.0,-.9,Math.min(1,(T-.36)/.08)); P.rEl=-.15; L(P,'crouch',.3,q); L(P,'lean',.35,q); },
+   fx(p,c){ slashArc(p,SG_BEAM,Math.PI/2,2.4); groundRing(c,SG_BEAM,.4,3,.35); if(AC){ HSFX.swing&&HSFX.swing(1.5); SFX.boom(.8); } }}];
+FOURTH.starguard={d:.72,h:.38,lg:1.1,area:'line',dmg:160,shout:'星光贯穿！',pose(P,q){ L(P,'rUp',-1.55,q); L(P,'rEl',0,q); L(P,'lUp',-1.3,q); L(P,'lEl',-1.2,q); L(P,'crouch',.35,q); L(P,'stance',.4,q); L(P,'lean',-.05,q); },
+  fx(p,c){ const h=HEROES.starguard.h, a=sgMuzzle(h); beamTo(a,p.clone().add(rigDir(0,0,10)),SG_BEAM,.55,.45); beamTo(a,p.clone().add(rigDir(0,0,10)),0xffffff,.22,.45); ringFX(a,SG_BEAM,.8,a.y,.35,.1); if(AC) SFX.boom(1.1); }};
 Object.keys(FOURTH).forEach(k=>{ const f=FOURTH[k], fx0=f.fx; f.fx=(p,c)=>{ fx0(p,c); impactFrame(entColors(k)[0],f.shout); slowMo(.25); megaBoom(p,parseInt(entColors(k)[0].slice(1),16),.22); }; BASIC_SET[k][3]=f; });
 // stronger hit sparks on every normal hit
 const _basicFxBoost=(k,step,p)=>{ const col=parseInt(entColors(k)[0].slice(1),16); emit(p,rigDir(0,.3,-1),10+step*6,.25+step*.05,col); if(step>=1) ringFX(p,col,.5+step*.3,p.y,.25,.06); };
@@ -4479,7 +4585,7 @@ function gdGear(h,k){ if(!h||h._gear) return; h._gear=1; try{
   if(k==='junxiang'){ h.arms.forEach(a=>{ const sp=C(.28,.2,.3,GD_D,a.pad,Math.sign(a.sh.position.x)*.15,.45,0,0,0,0,18); C(.22,.22,.02,glowOf(0xff4fd8),a.pad,Math.sign(a.sh.position.x)*.15,.61,0,0,0,0,18); }); }
   if(k==='yunhong'&&h.ext.thr){ const g=G(h.ext.thr,-.45,.2,-.3); g.rotation.z=-.4; C(.05,.05,2.8,pm(0xd0d6dc,{metalness:.9,roughness:.2}),g,0,0,0,0,0,0,10); S(.13,glowOf(0x4fe0c0),g,0,1.45,0); }
   }catch(err){ console.warn('gear',k,err); } }
-const GD_KEYS=['saber','goliath','shade','volt','lemonwolf','junxiang','yunhong'];
+const GD_KEYS=['saber','goliath','shade','volt','lemonwolf','junxiang','yunhong','starguard'];
 function keyOfCfg(cfg){ return GD_KEYS.find(k=>HEROES[k]&&HEROES[k].cfg===cfg); }
 const _gdBuild=buildHero; buildHero=function(cfg,parent){ const h=_gdBuild(cfg,parent); const k=keyOfCfg(cfg); if(k){ gundamize(h,k); gdGear(h,k); } return h; };
 GD_KEYS.forEach(k=>{ const H=HEROES[k]; if(H&&H.h){ gundamize(H.h,k); gdGear(H.h,k); } });
@@ -4544,6 +4650,8 @@ function gundamFace(hd,k,mats){ if(!hd||hd.userData.gface) return; const F=FACES
   if(F.crest==='stub') [-1,1].forEach(s=>{ const b=fcBlade(L,W*.14,fin,g); b.position.set(s*W*.36,H*.36,D*.2); b.rotation.z=-s*a; });
   if(F.crest==='blade'){ const b=fcBlade(L,W*.12,fin,g); b.position.set(0,H*.44,D*.16); b.rotation.x=-.5; }
   if(F.crest==='zigzag') [-1,1].forEach(s=>{ const z=G(g,s*W*.06,H*.33,D*.48); z.rotation.z=-s*a; [[0,0,.0],[1,.36,.5],[2,.62,-.5]].forEach(([i,y,r])=>{ const b=fcBlade(L*.42,W*.09,fin,z); b.position.set(i===1?W*.05*s*0:0,L*y,0); b.rotation.z=r*s; }); });
+  if(F.crest==='trident'){ const c=fcBlade(L*.85,W*.11,fin,g); c.position.copy(base); c.rotation.x=-.55; [-1,1].forEach(s=>{ const b=fcBlade(L,W*.09,fin,g); b.position.copy(base).add(new THREE.Vector3(s*W*.08,-H*.04,-.02)); b.rotation.set(-.7,0,-s*a); }); }
+  if(typeof MECH!=='undefined') MECH.crest(F,g,fin,W,H,D,L,base);
   if(F.crest==='bulb') [-1,1].forEach(s=>{ const st=C(.02,.02,L*.6,dark,g,s*W*.2,H*.42,0,0,0,-s*a); const bl=S(W*.06,eye,g,s*(W*.2+Math.sin(a)*L*.3),H*.42+Math.cos(a)*L*.3,0); });
   // 太阳穴机炮
   if(F.type!=='screen') [-1,1].forEach(s=>C(.026,.026,.1,dark,g,s*W*.31,H*.13,D*.44,Math.PI/2,0,0,10));
@@ -5917,6 +6025,75 @@ try{ snapAll(); }catch(e){ console.warn('snap',e); }
 loadScreen(true,'载入完成！',100); setTimeout(()=>loadScreen(false),600);
 addEventListener('resize',()=>{ if(rec) return; fitCamera(); renderer.setSize(innerWidth,innerHeight); composerBloom&&composerBloom.setSize(innerWidth,innerHeight);});
 fitCamera();
+// ================= v2.10: 白星 STARGUARD —— 必杀、进场、待机、胜利、觉醒 =================
+(function(){ const K='starguard', H=()=>HEROES[K].h;
+Object.assign(BASIC_COL,{starguard:SG_BEAM}); Object.assign(ENT_HIT,{starguard:1.2}); ULT_STYLE.starguard='light'; POSTERBG.starguard=0x061232;
+AWK_ULT.starguard=['觉醒·星河万弹','AWAKENED: GALAXY BARRAGE','beam'];
+FU_INFO.starguard=['追加光束','#ff5ab4'];
+{ const _f=fireFU; fireFU=function(k){ if(k!==K) return _f.apply(this,arguments); if(LV.state!=='fight'||PL.dead) return; const t=fuTarget(); if(!t) return; fuPop(k);
+  const a=sgMuzzle(H()), b=new THREE.Vector3(t.x,t.hitY||2.2,t.z); beamTo(a,b,SG_BEAM,.25,.25); hitEnemy(t,140,2,true); if(AC) SFX.zap&&SFX.zap(.5); }; }
+// 流星锤：尖刺铁球 + 链子
+function sgFlail(){ const g=new THREE.Group(); const iron=new THREE.MeshStandardMaterial({color:0x4a4e58,metalness:.95,roughness:.3});
+  const ball=new THREE.Mesh(new THREE.IcosahedronGeometry(1.3,1),iron); g.add(ball);
+  const sp=new THREE.ConeGeometry(.28,.9,8); const ico=new THREE.IcosahedronGeometry(1.3,0).attributes.position;
+  for(let i=0;i<ico.count;i+=3){ const v=new THREE.Vector3(ico.getX(i),ico.getY(i),ico.getZ(i)).normalize(); const c=new THREE.Mesh(sp,iron); c.position.copy(v.clone().multiplyScalar(1.45)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v); g.add(c); }
+  const glow=new THREE.Mesh(new THREE.SphereGeometry(1.45,16,12),addm(0xffd23a,{opacity:.0})); g.add(glow); g.userData.glow=glow; return g; }
+function sgChain(n){ const g=new THREE.Group(); const m=new THREE.MeshStandardMaterial({color:0x8a8e98,metalness:.95,roughness:.25}); g.userData.links=[];
+  for(let i=0;i<n;i++){ const l=new THREE.Mesh(new THREE.TorusGeometry(.16,.05,6,10),m); g.add(l); g.userData.links.push(l); } scene.add(g); return g; }
+function sgChainTo(ch,a,b){ const L=ch.userData.links; L.forEach((l,i)=>{ const k=i/(L.length-1); l.position.lerpVectors(a,b,k); l.position.y+=Math.sin(k*Math.PI)*-.4; l.lookAt(b); l.rotateY(i%2?Math.PI/2:0); }); }
+ULTS[K]=[
+ {name:'极必杀·流星铁锤',cut:['极必杀·流星铁锤','METEOR FLAIL'],cost:200,dur:4.8,run(T,dt,P,R,D){
+   if(cross(T,dt,1e-4)){ setShot(.6,1.45,12,'mech',{lift:1,dth:.08}); D.ball=sgFlail(); D.ball.scale.setScalar(.01); scene.add(D.ball); D.chain=sgChain(16); D.extra=[D.ball,D.chain]; emit(handOf(1),Yv,24,.3,0xffd23a); if(AC) SFX.clank&&SFX.clank(); }
+   const hand=handOf(1); const sc=Math.min(1,T*3); D.ball.scale.setScalar(Math.max(.01,sc));
+   if(T<2.4){ const spd=lerp(5,16,Math.min(1,T/2)), r=lerp(2.5,6.5,Math.min(1,T/1.6)); const a=T*spd;
+     const c=rigW(0,7,0); D.ball.position.set(c.x+Math.cos(a)*r,c.y+Math.sin(a*.5)*.6,c.z+Math.sin(a)*r); D.ball.rotation.y+=dt*6;
+     P.rUp=-2.9; P.rEl=-.3; P.rShZ=.3+Math.sin(a)*.2; P.lUp=-1.2; P.lEl=-1.3; P.crouch=.25; P.stance=.4; P.headX=-.2;
+     if(T>1.2&&Math.random()<.7) emit(D.ball.position.clone(),Yv,2,.15,0xffd23a); if(Math.floor(T*spd/6.28)!==Math.floor((T-dt)*spd/6.28)&&AC) SFX.whoosh(.35,true,.6);
+     D.ball.userData.glow.material.opacity=Math.min(.45,T*.2); }
+   if(cross(T,dt,1.4)) setShot(1.2,1.25,16,'mid',{dth:.06});
+   if(T>=2.4&&T<2.85){ const k=ease((T-2.4)/.45); const from=D.ball.userData.from||(D.ball.userData.from=D.ball.position.clone()); const to=tgtGround().setY(1.3);
+     const p=from.clone().lerp(to,k); p.y+=Math.sin(k*Math.PI)*6; D.ball.position.copy(p); P.rUp=lerp(-2.9,-.8,k); P.rEl=-.1; P.crouch=lerp(.25,.5,k); P.lean=lerp(0,.4,k); }
+   if(cross(T,dt,2.85)){ const g=tgtGround(); megaBoom(g,0xffd23a,1.4); bzCrater&&bzCrater(g,7); groundRing(g,0xffffff,1,13,.6); strike(1300,22,true); hitStop=.22; slowMo(.7); camKick=3.2; impactFrame('#ffd23a','破防！！'); setHitShot(1.4); if(AC){ SFX.boom(2.6); HSFX.crack&&HSFX.crack(1.2); } }
+   if(T>=2.85&&T<3.6){ P.rUp=-.8; P.crouch=.5; P.lean=.4; }
+   if(T>=3.6){ const k=ease(Math.min(1,(T-3.6)/.9)); D.ball.position.lerp(hand,k*.3); D.ball.scale.setScalar(Math.max(.01,1-k)); P.crouch=lerp(.5,.05,k); P.lean=lerp(.4,0,k); P.rUp=lerp(-.8,-.35,k); }
+   if(D.chain) sgChainTo(D.chain,hand,D.ball.position); },
+  end(D){ (D.extra||[]).forEach(m=>scene.remove(m)); D.extra=[]; }},
+ {name:'奥义·星穹贯射',cut:['奥义·星穹贯射','STARFALL SKYPIERCER'],cost:300,dur:6.2,run(T,dt,P,R,D){ const h=H();
+   if(cross(T,dt,1e-4)){ setShot(.4,1.5,9,'mech',{lift:1.5,dth:.06}); SFX.riser&&SFX.riser(1.6,60,1200,.5); D.n=0; }
+   if(T<1.9){ const k=ease(Math.min(1,T/.6)); P.rUp=lerp(-.35,-3.05,k); P.rEl=lerp(-.55,0,k); P.rShZ=lerp(0,.1,k); P.lUp=-1.1; P.lEl=-1.4; P.stance=.45; P.crouch=.3; P.headX=-.55*k;
+     if(T>.6&&Math.floor(T/.22)!==Math.floor((T-dt)/.22)){ const a=sgMuzzle(h); ringFX(a,D.n++%2?SG_BEAM:0xffffff,.4+D.n*.12,a.y,.45,.06); }
+     if(T>.6&&Math.random()<.8) emit(sgMuzzle(h),Yv,3,.2,SG_BEAM); }
+   if(cross(T,dt,1.9)){ const a=sgMuzzle(h); beamTo(a,a.clone().add(new THREE.Vector3(0,80,0)),SG_BEAM,2.2,1.1); beamTo(a,a.clone().add(new THREE.Vector3(0,80,0)),0xffffff,.9,1.1); groundRing(rigW(0,0,0),SG_BEAM,1,10,.6); camKick=2; if(AC) SFX.boom(2); impactFrame('#ff5ab4','星穹——'); setShot(1.4,1.1,26,'mid',{dth:.05}); }
+   if(T>=1.9&&T<3.1){ P.rUp=-3.05; P.rEl=0; P.headX=-.55; P.crouch=.3; }
+   if(T>=2.6&&T<4.4&&Math.floor(T/.16)!==Math.floor((T-dt)/.16)){ const al=(MODE==='level'?LV.enemies.filter(e=>!e.dead):[]); const c=al.length?al[(Math.random()*al.length)|0]:null;
+     const g=c?new THREE.Vector3(c.x,0,c.z):tgtGround().add(new THREE.Vector3((Math.random()-.5)*8,0,(Math.random()-.5)*8)); beamTo(g.clone().setY(40),g.clone().setY(0),Math.random()<.5?SG_BEAM:0x9ff4ff,.6,.3); groundRing(g,SG_BEAM,.4,3,.3);
+     if(c) hitEnemy(c,140,3,false); else strike(60,1,false); if(AC&&Math.random()<.5) SFX.zap&&SFX.zap(.4); }
+   if(T>=3.1&&T<4.6){ const k=ease(Math.min(1,(T-3.1)/.4)); P.rUp=lerp(-3.05,-1.55,k); P.rEl=0; P.lUp=-1.4; P.lEl=-.6; P.headX=lerp(-.55,0,k); P.crouch=.35; P.stance=.45; }
+   if(cross(T,dt,3.2)) setShot(1.57,1.3,16,'mid',{dth:.06});
+   if(cross(T,dt,4.6)){ const a=sgMuzzle(h), b=tgtWorld(); beamTo(a,b.clone().add(rigDir(0,0,25)),0xffffff,1.2,.8); beamTo(a,b.clone().add(rigDir(0,0,25)),SG_BEAM,2.4,.9);
+     const g=tgtGround(); beamTo(g.clone().setY(60),g,0xffffff,3.2,.9); megaBoom(g,SG_BEAM,1.8); strikeLine(1600,26,26,4); hitStop=.25; slowMo(.9); camKick=3.6; impactFrame('#ff5ab4','贯射！！'); setHitShot(1.3); if(AC){ SFX.boom(3); } }
+   if(T>=4.6&&T<5.2){ P.rUp=-1.55; P.rEl=0; P.crouch=.4; P.lean=-.2; }
+   if(T>=5.2){ const k=ease(Math.min(1,(T-5.2)/.9)); P.rUp=lerp(-1.55,-.35,k); P.rEl=lerp(0,-.55,k); P.crouch=lerp(.4,.06,k); P.lean=0; } },
+  end(D){ }}];
+// 进场：从天而降，大盾着地，步枪瞄准
+ENTRANCES[K]={dur:3.2,run(T,dt,P,R,D){
+  if(cross(T,dt,1e-4)){ setShot(.5,1.4,12,'mech',{lift:2,dth:.06}); }
+  if(T<1.0){ const k=ease(T/1.0); R.position.set(0,lerp(26,0,k),0); P.crouch=.1; P.lUp=-1.4; P.lEl=-.4; P.rUp=-.6; P.rEl=-.9; if(Math.random()<.9) emit(R.localToWorld(new THREE.Vector3(0,1,-1)),new THREE.Vector3(0,1,0),3,.35,SG_BLUE); }
+  if(cross(T,dt,1.0)){ R.position.set(0,0,0); groundRing(R.getWorldPosition(new THREE.Vector3()),SG_BLUE,1,9,.6); emit(R.getWorldPosition(new THREE.Vector3()),Yv,30,.35,0xdddddd); camKick=2; if(AC){ SFX.boom(1.4); SFX.clank&&SFX.clank(); } setShot(.3,1.45,9,'mech',{dth:.05}); }
+  if(T>=1.0&&T<1.7){ const k=ease((T-1.0)/.7); P.crouch=lerp(.6,.2,k); P.lUp=-1.4; P.lEl=-.4; P.lean=lerp(.3,.05,k); }
+  if(T>=1.7){ const k=ease(Math.min(1,(T-1.7)/.4)); P.crouch=.2; P.stance=.35; P.rUp=lerp(-.6,-1.55,k); P.rEl=lerp(-.9,0,k); P.lUp=-1.2; P.lEl=-1.3; P.headX=-.1;
+    if(cross(T,dt,2.3)){ const h=H(); emit(sgMuzzle(h),Yv,14,.25,SG_BEAM); ringFX(sgMuzzle(h),SG_BEAM,.5,sgMuzzle(h).y,.4,.06); if(AC) SFX.zap&&SFX.zap(.5); } } },
+  end(){ const R=entRoot(K); R.position.set(0,0,0); }};
+IDLE[K]=(P,t,b)=>{ Object.assign(P,{stance:.2,crouch:.08,lean:.05,rUp:-.4,rEl:-.6,rShZ:.05,lUp:-.6,lEl:-1.25,lShZ:-.25,headY:Math.sin(t*.6)*.12,proud:.06}); };
+GAIT[K]=(P,s,a)=>{ P.lean=.2*a; P.rUp=-.4+s*.25*a; P.rEl=-.6; P.lUp=-.7; P.lEl=-1.2; };
+VPOSE[K]=(P,T)=>{ const k=Math.min(1,T/.4); Object.assign(P,{stance:.35,rUp:-3.0*k,rEl:-.1,rShZ:.2*k,lUp:-.5,lEl:-1.3,lShZ:-.3,proud:.25*k,headX:-.3*k}); };
+})();
+try{ RENDER.late(); }catch(err){ console.warn(err); }
+try{ MECH.late(); }catch(err){ console.warn(err); }
+try{ ARENA.late(); }catch(err){ console.warn(err); }
+try{ VFX.late(); }catch(err){ console.warn(err); }
+try{ AMMO.late(); }catch(err){ console.warn(err); }
+try{ HUD.late(); }catch(err){ console.warn(err); }
 </script>
 <script data-goatcounter="https://steelsoul.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
