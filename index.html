@@ -1866,6 +1866,7 @@ function gm(c){ return new THREE.MeshStandardMaterial({color:c,emissive:c,emissi
 function addm(c,o={}){ return new THREE.MeshBasicMaterial(Object.assign({color:c,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide},o)); }
 /*__SRC__("render")*/
 /*__SRC__("mechs")*/
+/*__SRC__("stages")*/
 
 // ---------- generic humanoid rig ----------
 function buildHero(cfg,parent){
@@ -3054,7 +3055,7 @@ const WX=(()=>{ const n=1500, p=new Float32Array(n*3); for(let i=0;i<n;i++) p.se
   const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.12,transparent:true,opacity:.85,depthWrite:false})); m.visible=false; m.frustumCulled=false; scene.add(m); return {m,p,n,g}; })();
 function wxTick(dt){ const st=STAGES[STAGE]; const on=!!st.weather; WX.m.visible=on; if(!on) return;
   const P=WX.p, c=target, w=st.weather, mat=WX.m.material;
-  const cfg={snow:[0xffffff,.16,-2.2,1,1],rain:[0xb8c8ff,.07,-26,0,1],ember:[0xff7a2a,.14,2.6,.6,0],motes:[0xb070ff,.1,.35,.4,0],confetti:[0xff7ae6,.16,-1.6,1.4,0]}[w];
+  const cfg={snow:[0xffffff,.16,-2.2,1,1],rain:[0xb8c8ff,.07,-26,0,1],ember:[0xff7a2a,.14,2.6,.6,0],motes:[0xb070ff,.1,.35,.4,0],confetti:[0xff7ae6,.16,-1.6,1.4,0],sand:[0xe8c080,.11,-1.2,6,1]}[w];
   mat.color.setHex(cfg[0]); mat.size=cfg[1]; mat.blending=cfg[4]?THREE.NormalBlending:THREE.AdditiveBlending;
   const t=clock.elapsedTime; Math.max(1,Math.round(Q.fx*0+1));
   for(let i=0;i<WX.n;i++){ let x=P[i*3],y=P[i*3+1],z=P[i*3+2];
@@ -6086,6 +6087,7 @@ VPOSE[K]=(P,T)=>{ const k=Math.min(1,T/.4); Object.assign(P,{stance:.35,rUp:-3.0
 })();
 try{ RENDER.late(); }catch(err){ console.warn(err); }
 try{ MECH.late(); }catch(err){ console.warn(err); }
+try{ ARENA.late(); }catch(err){ console.warn(err); }
 </script>
 <script data-goatcounter="https://steelsoul.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>

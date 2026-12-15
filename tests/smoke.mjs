@@ -122,6 +122,22 @@ for (const { file: page, moves, unlockAll } of PAGES) {
     }
     await p.evaluate(() => toMenu());
   });
+  await step('10 大战场都能载入 + 补给点能回血', async () => {
+    await caption('战场 / 补给点');
+    const keys = await p.evaluate(() => Object.keys(STAGES));
+    for (const k of keys) {
+      const r = await p.evaluate(k => { applyStage(k); return { obst: OBST.length, dep: !!(ARENA.DEP.g && ARENA.DEP.g.visible !== false) }; }, k);
+      if (!r.obst) throw new Error(`战场 ${k} 没有掩体`);
+      if (!r.dep) throw new Error(`战场 ${k} 没有补给点`);
+    }
+    if (keys.length < 10) throw new Error(`战场只有 ${keys.length} 个`);
+    await p.evaluate(() => { FLOW.mode = 'single'; FLOW.stage = 'bulwark'; setHero('blaze'); startCampaign(); });
+    await p.waitForFunction(() => MODE === 'level' && ENTRY.t < 0 && LV.state === 'fight', null, { timeout: 30000, polling: 200 });
+    await p.evaluate(() => { PL.hp = PL.max * .3; PL.inv = 99; rig.position.x = ARENA.DEP.x; rig.position.z = ARENA.DEP.z; });
+    await p.waitForFunction(() => PL.hp > PL.max * .5 && ARENA.DEP.cd > 0, null, { timeout: 30000, polling: 100 })
+      .catch(async () => { throw new Error('补给点没有回血：' + await p.evaluate(() => JSON.stringify({ hp: PL.hp, cd: ARENA.DEP.cd, x: rig.position.x, z: rig.position.z, dx: ARENA.DEP.x, dz: ARENA.DEP.z }))); });
+    await p.evaluate(() => { PL.inv = 0; toMenu(); });
+  });
   await step(`全解锁开关 = ${unlockAll}`, async () => {
     const v = await p.evaluate(() => UNLOCK_ALL);
     if (v !== unlockAll) throw new Error(`UNLOCK_ALL 应为 ${unlockAll}，实际 ${v}`);
